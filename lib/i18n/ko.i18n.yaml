@@ -26,7 +26,7 @@ home:
   welcome: 세이버에 환영합니다
   noFiles: 파일 없음
   noPreviewAvailable: 미리보기 없음
-  backFolder: 뒤쪽가기
+  backFolder: 뒤로 가기
   newFolder:
     newFolder: 새 폴더
     folderName: 폴더 이름
@@ -34,8 +34,8 @@ home:
     folderNameEmpty(OUTDATED): 폴더 이름은 비어 있을 수 없습니다
     folderNameContainsSlash(OUTDATED): 폴더 이름에 슬래시(/)를 포함할 수 없습니다.
     folderNameExists(OUTDATED): 폴더가 이미 존재합니다
-    folderNameEmpty: 폴더의 이름은 비워둘 수 없습니다
-    folderNameContainsSlash: 폴더의 이름은 / 를 포함할 수 없습니다
+    folderNameEmpty: 폴더 이름은 비워둘 수 없습니다
+    folderNameContainsSlash: 폴더 이름에 슬래시(/)를 포함할 수 없습니다
     folderNameExists: 폴더가 이미 존재합니다
   renameNote:
     renameNote: 노트 이름 바꿈
@@ -46,8 +46,8 @@ home:
     noteNameForbiddenCharacters(OUTDATED): 노트 이름에 금지된 문자가 포함되어 있습니다.
     noteNameReserved(OUTDATED): 노트 이름 예약됨
     noteNameExists: 동일한 이름의 노트가 이미 존재합니다
-    noteNameForbiddenCharacters: 노트에 금지된 문자가 포함되어 있습니다
-    noteNameReserved: 이름 변경 완료
+    noteNameForbiddenCharacters: 노트 이름에 금지된 문자가 포함되어 있습니다
+    noteNameReserved: 예약된 노트 이름입니다
   moveNote:
     moveNote(OUTDATED): 메모 이동
     moveNotes(OUTDATED): $n개의 노트를 이동하세요
@@ -62,13 +62,13 @@ home:
     move: 이동
     renamedTo: 노트의 이름이 $newName으로 변경됩니다
     multipleRenamedTo: '다음 노트의 이름이 변경됩니다:'
-    numberRenamedTo: 중복을 피하기 위해 $개의 노트의 이름이 변경됩니다
+    numberRenamedTo: 중복을 피하기 위해 $n개의 노트 이름이 변경됩니다
   deleteNoteDialog:
     confirmDelete:
       one(OUTDATED): 선택한 메모를 영구적으로 삭제하시겠습니까?
       other(OUTDATED): 선택한 메모를 영구적으로 삭제하시겠습니까?
-      one: 선택된 노트를 영구적으로 제거하시겠습니까?
-      other: 선택된 노트를 영구적으로 제거하시겠습니까?
+      one: 선택된 노트를 영구적으로 삭제하시겠습니까?
+      other: 선택된 노트를 영구적으로 삭제하시겠습니까?
     deleteNotes(OUTDATED): $n개의 노트를 삭제하세요
     deleteName(OUTDATED): $f 삭제
     delete(OUTDATED): 삭제
@@ -83,7 +83,7 @@ home:
     folderNameContainsSlash(OUTDATED): 폴더 이름에는 슬래시(/)를 포함할 수 없습니다.
     folderNameExists(OUTDATED): 이 이름의 폴더가 이미 존재합니다
     renameFolder: 폴더 이름변경
-    folderNameContainsSlash: 폴더의 이름은 / 를 포함할 수 없습니다
+    folderNameContainsSlash: 폴더 이름에 슬래시(/)를 포함할 수 없습니다
     folderNameExists: 동일한 폴더명이 이미 존재합니다
   deleteFolder:
     deleteFolder: 폴더 삭제
@@ -108,7 +108,7 @@ home:
   createNewNote(OUTDATED): + 버튼을 탭하여 새 메모를 만드세요
   deleteNote(OUTDATED): 메모 삭제
   invalidFormat: 지원되지 않는 파일입니다. sbn, sbn2, sba, pdf 파일을 선택해 주세요.
-  createNewNote: + 버튼으로 새로운 노트를 생성해주세요
+  createNewNote: + 버튼을 탭하여 새 노트를 만드세요
   deleteNote: 노트 삭제
 sentry:
   consent:
@@ -119,10 +119,10 @@ sentry:
       currentlyOn(OUTDATED): 동의를 철회하시면 오류 보고를 비활성화하려면 앱을 다시 시작해 주세요.
       learnMoreInPrivacyPolicy(rich,OUTDATED): ${link(개인정보 처리방침)}에서 더 알아보기.
       question: 에러를 자동으로 공유하시겠습니까? 이것은 문제를 더 빠르게 인지하고 수정하도록 합니다.
-      scope: 보고서는 오류 및 디바이스에 대한 정보를 포함할수도 있습니다. 개인정보를 제거하기 위한 노력에도, 개인정보가 남아있을 수 있습니다.
+      scope: 보고서는 오류 및 디바이스에 대한 정보를 포함할 수도 있습니다. 개인정보를 제거하기 위한 노력에도, 개인정보가 남아있을 수 있습니다.
       currentlyOff: 동의한다면, 앱 재시작 이후 오류 보고가 활성화됩니다.
       currentlyOn: 부동의한다면, 어플을 재시작하여 오류보고를 비활성화하시기 바랍니다.
-      learnMoreInPrivacyPolicy(rich): ${link(privacy policy)}에서 더 알아보기.
+      learnMoreInPrivacyPolicy(rich): ${link(개인정보 처리방침)}에서 더 알아보기.
     answers:
       yes(OUTDATED): 네
       no(OUTDATED): 아니요
@@ -189,7 +189,7 @@ settings:
     disableEraserAfterUse: 지우개 사용 후 자동 사용종료
     hideFingerDrawingToggle: 손가락으로 그리기 토글 숨김
     autoDisableFingerDrawingWhenStylusDetected: 손가락으로 그리기 자동 사용중지
-    hyperlegibleFont: Atkinson Hyperlegible 폰트
+    hyperlegibleFont: Atkinson Hyperlegible 글꼴
     recentColorsDontSavePresets: 최근색상에 프리셋 색상을 저장하지 마세요
     recentColorsLength: 최근색상 갯수 설정
     printPageIndicators: 페이지 번호 보이기
@@ -229,9 +229,9 @@ settings:
     shapeRecognitionDelay(OUTDATED): 셰이프 미리보기를 얼마나 자주 업데이트해야 하나요?
     autoStraightenLines(OUTDATED): 셰이프 펜을 사용하지 않고 긴 선을 곧게 만듭니다.
     shouldAlwaysAlertForUpdates(OUTDATED): 업데이트가 나오는 대로 알려주세요
-    hyperlegibleFont: 저시력자를 위한 가독성 폰트 사용
+    hyperlegibleFont: 저시력자를 위한 가독성 글꼴 사용
     allowInsecureConnections: (추천하지 않음) Saber가 자체/비신뢰 인증서 서버에 연결합니다
-    preferGreyscale: e-link 디스플레이를 위한 설정
+    preferGreyscale: 전자잉크(E-Ink) 디스플레이용 설정
     autoClearWhiteboardOnExit: 어플 종료 시 자동으로 화이트보드를 지웁니다
     disableEraserAfterUse: 지우개 사용 종료 후 펜으로 자동 전환합니다
     maxImageSize: 더 큰 이미지는 자동으로 압축됩니다
@@ -309,7 +309,7 @@ logs:
 login:
   form:
     agreeToPrivacyPolicy(rich,OUTDATED): 로그인함으로써 귀하는 ${linkToPrivacyPolicy(개인정보 처리방침)}에 동의합니다.
-    agreeToPrivacyPolicy(rich): 로그인하면 당신은 ${linkToPrivacyPolicy(Privacy Policy)}에 동의합니다.
+    agreeToPrivacyPolicy(rich): 로그인하면 ${linkToPrivacyPolicy(개인정보 처리방침)}에 동의합니다.
   status:
     loggedOut(OUTDATED): 로그아웃됨
     tapToLogin(OUTDATED): Nextcloud로 로그인하려면 탭하세요
@@ -317,9 +317,9 @@ login:
     almostDone(OUTDATED): 동기화 준비가 거의 완료되었습니다. 로그인하려면 탭하세요.
     loggedIn(OUTDATED): Nextcloud로 로그인했습니다
     loggedOut: 로그아웃됨
-    tapToLogin: 터치하여 Nextcloud에 로그 남기기
+    tapToLogin: 탭하여 Nextcloud에 로그인
     hi: 안녕하세요, $u!
-    almostDone: 동기화항 준비가 끝났습니다, 터치하여 로그인을 마쳐주세요
+    almostDone: 동기화 준비가 거의 끝났습니다. 탭하여 로그인을 완료하세요
     loggedIn: Nextcloud에 로그인됨
   ncLoginStep:
     loginFlow:
@@ -327,7 +327,7 @@ login:
       followPrompts(OUTDATED): Nextcloud 인터페이스의 프롬프트를 따르세요
       browserDidntOpen(OUTDATED): 로그인 페이지가 열리지 않았나요? 여기를 클릭하세요
       pleaseAuthorize: Nextcloud 계정에 로그인하기 위해 Saber를 인증해주세요
-      followPrompts: Nextxloud에서 계속하세요
+      followPrompts: Nextcloud 안내에 따라 진행하세요
       browserDidntOpen: 로그인페이지가 열리지 않나요? 여기를 클릭하세요
     whereToStoreData(OUTDATED): "데이터를 어디에 저장할지 선택하세요:"
     saberNcServer(OUTDATED): Saber의 Nextcloud 서버
@@ -372,7 +372,7 @@ login:
     wrongEncPassword(OUTDATED): 제공된 비밀번호로 복호화에 실패했습니다. 다시 입력해 주세요.
     connectionFailed(OUTDATED): 서버에 연결하는 중 문제가 발생했습니다. 나중에 다시 시도해 주세요.
     enterEncPassword: '데이터를 보호하기 위해, 암호화 비밀번호를 입력하세요:'
-    newToSaber: Saber가 처음이세요? 새로운 암호화 비밀번호를 임력하세요.
+    newToSaber: Saber가 처음이신가요? 새 암호화 비밀번호를 입력하세요.
     encPassword: 암호화 비밀번호
     encFaqTitle: 자주 묻는 질문
     wrongEncPassword: 입력한 비밀번호로 복호화에 실패했습니다. 다시 입력해 주세요.
@@ -381,8 +381,8 @@ login:
   signup(rich,OUTDATED): 아직 계정이 없으신가요? ${linkToSignup(지금 가입하세요)}!
   notYou(rich,OUTDATED): 당신이 아니라고요? ${undoLogin(다른 계정 선택)}
   title: 로그인
-  signup(rich): 계정이 없으세요? ${linkToSignup(Sign up now)}!
-  notYou(rich): 당신이 아닌가요? ${undoLogin(Choose another account)}.
+  signup(rich): 계정이 없으세요? ${linkToSignup(지금 가입하세요)}!
+  notYou(rich): 당신이 아닌가요? ${undoLogin(다른 계정 선택)}.
 profile:
   quickLinks:
     serverHomepage(OUTDATED): 서버 홈페이지
@@ -396,7 +396,7 @@ profile:
     a: 아니요. 노트는 기기와 서버 양쪽에 그대로 유지됩니다. 다시 로그인할 때까지 서버와 동기화되지 않습니다. 데이터 손실을 방지하려면 로그아웃하기 전에 동기화가 완료되었는지 확인하세요(홈 화면에서 동기화 진행 상황 확인).
   - q(OUTDATED): Nextcloud 비밀번호를 어떻게 변경하나요?
     a(OUTDATED): 서버 웹사이트로 이동하여 로그인하세요. 그런 다음 설정(Settings) > 보안(Security) > 비밀번호 변경(Change password)으로 이동합니다. 비밀번호를 변경한 후 Saber에서 로그아웃했다가 다시 로그인해야 합니다.
-    q: Nextcloud 비밀번호는 어떻게 변경하나요?
+    q: Nextcloud 비밀번호를 어떻게 변경하나요?
     a: 서버 웹사이트로 이동하여 로그인하세요. 그런 다음 설정 > 보안 > 비밀번호 변경으로 이동합니다. 비밀번호를 변경한 후 Saber에서 로그아웃했다가 다시 로그인해야 합니다.
   - q(OUTDATED): 암호화 비밀번호를 변경하려면 어떻게 해야 하나요?
     a(OUTDATED): |-
@@ -444,7 +444,7 @@ appInfo:
   privacyPolicyButton(OUTDATED): 개인정보 처리방침을 보려면 여기를 탭하세요
   debug: 디버그
   licenseButton: 라이선스 정보 보기
-  sponsorButton: 후원 과 저장 올리기
+  sponsorButton: 후원하기 또는 저장 공간 추가 구매
   licenseNotice: |-
     Saber 저작권 © 2022-$buildYear Adil Hanney
     본 프로그램은 어떠한 보증도 제공하지 않습니다. 본 소프트웨어는 자유 소프트웨어이며 특정 조건 하에 재배포가 가능합니다.
@@ -528,21 +528,21 @@ editor:
     black: 검은색
     blue: 파란색
     cyan: 청록색
-    green: 초록색
+    green: 녹색
     yellow: 노란색
-    purple: 보란색
+    purple: 보라색
     pink: 분홍색
-    orange: 오렌지색
+    orange: 주황색
     pastelRed: 파스텔 빨간색
     pastelOrange: 파스텔 오렌지색
     pastelYellow: 파스텔 노란색
     pastelGreen: 파스텔 초록색
     pastelCyan: 파스텔 청록색
     pastelBlue: 파스텔 파란색
-    pastelPurple: 파스텔 보란색
+    pastelPurple: 파스텔 보라색
     pastelPink: 파스텔 분홍색
     red: 빨간색
-    white: 하얀색
+    white: 흰색
     grey: 회색
     colorPicker: 색깔 선택기
     customBrightnessHue: 사용자 정의 $b $h
@@ -558,7 +558,7 @@ editor:
     setAsBackground(OUTDATED): 배경으로 설정하기
     removeAsBackground(OUTDATED): 배경에서 제거
     delete(OUTDATED): 삭제
-    title: 사진 옵션
+    title: 이미지 옵션
     invertible: 반전 가능
     download: 다운로드
     setAsBackground: 배경으로 설정하기
@@ -610,8 +610,8 @@ editor:
     import(OUTDATED): 가져오기
     watchServer(OUTDATED): 서버 업데이트를 확인하세요
     watchServerReadOnly(OUTDATED): 서버를 시청하는 동안 편집이 비활성화됩니다.
-    lineThickness: 선 크기
-    lineThicknessDescription: 배경 선 크기
+    lineThickness: 선 굵기
+    lineThicknessDescription: 배경 선 굵기
     backgroundPattern: 배경 패턴
     clearPage: $page/$totalPages 페이지 지우기
     clearAllPages: 모든 페이지 지우기
@@ -634,7 +634,7 @@ editor:
     watchingServer(OUTDATED): 현재 서버의 업데이트를 확인 중입니다. 이 모드에서는 편집이 비활성화되어 있습니다.
     corrupted(OUTDATED): 노드를 불러오는 데 실패했습니다. 손상되었거나 아직 다운로드 중일 수 있습니다.
     title: 읽기 전용 모드
-    watchingServer: 현재 서버의 업데이트를 감시 중입니다. 이 모드에서는 편집이 비활성화되어 있습니다.
+    watchingServer: 현재 서버의 업데이트를 감시 중입니다. 이 모드에서는 편집이 비활성화됩니다.
     corrupted: 노트를 불러오는 데 실패했습니다. 손상되었거나 아직 다운로드 중일 수 있습니다.
   versionTooNew:
     title(OUTDATED): 이 메모는 더 새로운 버전의 Saber를 사용하여 편집되었습니다.
@@ -655,10 +655,10 @@ editor:
     lockAxisAlignedPan(OUTDATED): 패닝을 수평 또는 수직으로 잠그기
     unlockZoom: 줌 잠금 해제
     lockZoom: 줌 잠금
-    unlockSingleFingerPan: 한 손가락 패닝 활성화
-    lockSingleFingerPan: 한 손가락 패닝 비활성화
+    unlockSingleFingerPan: 한 손가락 이동 활성화
+    lockSingleFingerPan: 한 손가락 이동 비활성화
     unlockAxisAlignedPan: 패닝을 수평 또는 수직으로 잠금 해제
-    lockAxisAlignedPan: 패닝을 수평 또는 수직으로 잠그기
+    lockAxisAlignedPan: 패닝을 수평 또는 수직으로 잠금
   pages(OUTDATED): 페이지
   untitled(OUTDATED): 제목 없음
   needsToSaveBeforeExiting(OUTDATED): 변경 사항 저장 중입니다... 완료되면 편집기를 안전하게 종료할 수 있습니다.
