@@ -19,6 +19,7 @@ import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/nextcloud/nc_http_overrides.dart';
+import 'package:saber/data/nextcloud/nextcloud_client_extension.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
@@ -142,6 +143,17 @@ void startSyncAfterLoaded() async {
 
   // wait for other prefs to load
   await Future.delayed(const Duration(milliseconds: 100));
+
+  // One-time: upgrade a v1 account's config to the v2 crypto format.
+  // Idempotent; failures are retried on the next app start.
+  final syncClient = SaberSyncInterface.client;
+  if (syncClient != null) {
+    unawaited(
+      syncClient.upgradeConfigIfLegacy().catchError((Object e, StackTrace st) {
+        Logger('Upgrade').warning('v1->v2 config upgrade deferred: $e');
+      }),
+    );
+  }
 
   // start syncing
   syncer.downloader.refresh();

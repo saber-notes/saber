@@ -1,9 +1,7 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:abstract_sync/abstract_sync.dart';
 import 'package:collection/collection.dart';
-import 'package:encrypt/encrypt.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:nextcloud/nextcloud.dart';
@@ -214,21 +212,18 @@ class const SaberSyncInterface()
     if (client == null)
       throw Exception('Tried to decrypt file without being logged in');
 
-    final encrypter = client.encrypter;
-    final iv = IV.fromBase64(stows.iv.value);
+    final crypto = client.crypto;
 
     final decryptedData = await workerManager.execute(
-      file.localFile.path.endsWith(Editor.extensionOldJson)
-          ? () async {
-              final encrypted = utf8.decode(encryptedBytes.cast<int>());
-              final decrypted = encrypter.decrypt64(encrypted, iv: iv);
-              return utf8.encode(decrypted);
-            }
-          : () async {
-              final encrypted = Encrypted(encryptedBytes);
-              final decrypted = encrypter.decryptBytes(encrypted, iv: iv);
-              return Uint8List.fromList(decrypted);
-            },
+      () async {
+        // v2 files (magic header, AES-GCM) and v1 legacy files
+        // (fixed-IV AES-CBC) are distinguished by [crypto].
+        return crypto.decryptFile(
+          encryptedBytes,
+          legacyIsJson:
+              file.localFile.path.endsWith(Editor.extensionOldJson),
+        );
+      },
       priority: WorkPriority.highRegular,
     );
     assert(
@@ -259,21 +254,10 @@ class const SaberSyncInterface()
     if (client == null)
       throw Exception('Tried to encrypt file without being logged in');
 
-    final encrypter = client.encrypter;
-    final iv = IV.fromBase64(stows.iv.value);
+    final crypto = client.crypto;
 
     final encryptedData = await workerManager.execute(
-      file.localFile.path.endsWith(Editor.extensionOldJson)
-          ? () async {
-              final decrypted = utf8.decode(decryptedBytes);
-              final encrypted = encrypter.encrypt(decrypted, iv: iv);
-              return utf8.encode(encrypted.base64);
-            }
-          : () async {
-              final decrypted = decryptedBytes;
-              final encrypted = encrypter.encryptBytes(decrypted, iv: iv);
-              return encrypted.bytes;
-            },
+      () async => crypto.encryptFile(decryptedBytes),
       priority: WorkPriority.highRegular,
     );
 
@@ -305,6 +289,21 @@ class const SaberSyncInterface()
       PathUri.parse(file.remotePath),
       lastModified: lastModified,
     );
+
+    // If this file previously existed under its v1 (legacy) name, delete
+    // the old version now that it has been uploaded in the v2 format.
+    final legacyName = client.crypto.legacyPathName(file.relativeLocalPath);
+    if (legacyName != null) {
+      final legacyRemotePath =
+          '${FileManager.appRootDirectoryPrefix}/$legacyName$encExtension';
+      if (legacyRemotePath != file.remotePath) {
+        try {
+          await client.webdav.delete(PathUri.parse(legacyRemotePath));
+        } catch (_) {
+          // The old version may already be gone.
+        }
+      }
+    }
   }
 
   static NextcloudClient? _client;
@@ -365,10 +364,7 @@ class const SaberSyncInterface()
           PathUri.parse(FileManager.appRootDirectoryPrefix),
         );
         log.info('findRemoteFiles: Generating config');
-        await client
-            .getConfig()
-            .then((config) => client.generateConfig(config: config))
-            .then((config) => client.setConfig(config));
+        await client.loadEncryptionKey();
         return {};
       } else {
         log.severe('Failed to get list of remote files: $e', e, st);
@@ -394,11 +390,12 @@ class const SaberSyncInterface()
     if (client == null)
       throw Exception('Tried to encrypt path without being logged in');
 
-    final encrypter = client.encrypter;
-    final iv = IV.fromBase64(stows.iv.value);
+    final crypto = client.crypto;
 
+    // v2 names are deterministic AES-SIV tokens: the same path always
+    // maps to the same server name, on every device and session.
     final encrypted = await workerManager.execute(
-      () => encrypter.encrypt(path, iv: iv).base16,
+      () => crypto.encryptPathName(path),
       priority: WorkPriority.veryHigh,
     );
 
@@ -435,13 +432,16 @@ class const SaberSyncInterface()
     if (client == null)
       throw Exception('Tried to decrypt path without being logged in');
 
-    final encrypter = client.encrypter;
-    final iv = IV.fromBase64(stows.iv.value);
+    final crypto = client.crypto;
 
-    var decrypted = await workerManager.execute(
-      () => encrypter.decrypt16(encryptedName, iv: iv),
+    String? decrypted = await workerManager.execute(
+      () => crypto.decryptPathNameAny(encryptedName),
       priority: WorkPriority.veryHigh,
     );
+    if (decrypted == null) {
+      log.warning('Could not decrypt remote file name: $encryptedName');
+      return null;
+    }
 
     // Mitigates a bug where files got imported starting with `null/` instead of `/`.
     if (decrypted.startsWith('null/')) {

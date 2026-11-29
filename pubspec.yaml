@@ -147,6 +147,7 @@ dependencies:
 
   pdfrx: ^3.0.0
   path: ^1.9.1
+  pointycastle: ^3.9.1
 
   stow: ^0.6.0
   stow_plain: ^0.6.0
