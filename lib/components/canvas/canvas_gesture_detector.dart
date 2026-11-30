@@ -368,12 +368,24 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
       final center = containerBounds.maxWidth * (1 - scale) / 2;
       adjustmentX = center - translation.x;
     } else {
-      // if zoomed in, don't allow scrolling past the edges
-      late final minX = containerBounds.maxWidth * (1 - scale);
-      if (translation.x > 0) {
-        adjustmentX = -translation.x;
-      } else if (translation.x < minX) {
-        adjustmentX = minX - translation.x;
+      // if zoomed in, do not allow scrolling past the page edges
+      final w = containerBounds.maxWidth;
+      final pageWidth = widget.pages.isEmpty
+          ? w
+          : widget.pages.map((p) => min(p.size.width, w)).reduce(max);
+      final sidePad = (w - pageWidth) / 2;
+
+      if (pageWidth * scale <= w) {
+        // the page is narrower than the screen, so keep it centered
+        adjustmentX = w * (1 - scale) / 2 - translation.x;
+      } else {
+        final maxX = -sidePad * scale;
+        final minX = w - (w - sidePad) * scale;
+        if (translation.x > maxX) {
+          adjustmentX = maxX - translation.x;
+        } else if (translation.x < minX) {
+          adjustmentX = minX - translation.x;
+        }
       }
 
       if (translation.y > 0) {
