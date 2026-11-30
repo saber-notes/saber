@@ -274,7 +274,7 @@ class const _LoginWithNextcloud({
     final serverUrlController = useTextEditingController();
 
     final isServerUrlValid = useListenableSelector(serverUrlController, () {
-      final url = _prependHttpsIfMissing(serverUrlController.text);
+      final url = _normalizeServerUrl(serverUrlController.text);
       return validator.url(url);
     });
 
@@ -318,7 +318,7 @@ class const _LoginWithNextcloud({
         ElevatedButton(
           onPressed: isServerUrlValid
               ? () {
-                  serverUrlController.text = _prependHttpsIfMissing(
+                  serverUrlController.text = _normalizeServerUrl(
                     serverUrlController.text,
                   );
                   login(serverUrlController.text);
@@ -413,8 +413,22 @@ bool _shouldUseTwoColumns(Size screenSize) {
       screenSize.height > minHeightForTwoColumns;
 }
 
-String _prependHttpsIfMissing(String url) =>
-    url.startsWith(RegExp(r'https?://')) ? url : 'https://$url';
+/// Normalizes the server URL to https.
+///
+/// An explicit http:// scheme is rewritten to https://: connecting in
+/// cleartext would expose the Nextcloud app password (which grants full
+/// access to the user's Nextcloud account) and all synced data to the
+/// network path. Self-hosted servers should use a reverse proxy with a
+/// TLS certificate (see the "allow insecure connections" setting for
+/// self-signed certificates).
+String _normalizeServerUrl(String url) {
+  final trimmed = url.trim();
+  if (trimmed.startsWith('http://')) {
+    return 'https://${trimmed.substring('http://'.length)}';
+  }
+  if (trimmed.startsWith(RegExp(r'https?://'))) return trimmed;
+  return 'https://$trimmed';
+}
 
 ButtonStyle _buttonStyleFromBrand(Color primary, [Color? onPrimary]) {
   final colorScheme = ColorScheme.fromSeed(

@@ -13,6 +13,13 @@ class NcHttpOverrides extends HttpOverrides {
     temporarilyExemptHost = uri.host;
   }
 
+  /// Clears the temporary certificate exemption set by
+  /// [tempAcceptBadCertificateFrom]. Called when the login flow finishes
+  /// or is cancelled, so the exemption never outlives the login attempt.
+  static void clearTemporaryExemption() {
+    temporarilyExemptHost = null;
+  }
+
   static final log = Logger('NcHttpOverrides');
 
   @override

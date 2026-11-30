@@ -73,6 +73,7 @@ class SaberLoginFlow {
           );
 
           _pollTimer?.cancel();
+          NcHttpOverrides.clearTemporaryExemption();
           if (!completer.isCompleted) completer.complete(poll.body);
         }),
       );
@@ -105,6 +106,7 @@ class SaberLoginFlow {
   /// This is idempotent and is safe to call multiple times.
   void dispose() {
     _pollTimer?.cancel();
+    NcHttpOverrides.clearTemporaryExemption();
     if (!completer.isCompleted)
       completer.completeError(TimeoutException('Login flow was disposed'));
   }

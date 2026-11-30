@@ -35,8 +35,7 @@ class FileManager {
 
   static final fileWriteStream = StreamController<FileOperation>.broadcast();
 
-  // TODO(adil192): Implement or remove this
-  static String _sanitisePath(String path) => File(path).path;
+  static String _sanitisePath(String path) => p.normalize(path);
 
   /// A regex that matches the file names/paths of asset files,
   /// including previews, e.g. `mynote.sbn2.1`.
@@ -217,13 +216,28 @@ class FileManager {
   static File getFile(String filePath) {
     if (shouldUseRawFilePath) {
       return File(filePath);
-    } else {
-      assert(
-        filePath.startsWith('/'),
-        'Expected filePath to start with a slash, got $filePath',
-      );
-      return File(documentsDirectory + filePath);
     }
+    assert(
+      filePath.startsWith('/'),
+      'Expected filePath to start with a slash, got $filePath',
+    );
+    final root = p.normalize(documentsDirectory);
+    // String concatenation, NOT p.join(): a rooted filePath resets the
+    // path in p.join(), which would silently discard the root and break
+    // every normal (in-directory) access. root has no trailing separator
+    // after normalize and filePath starts with one, so this is a plain
+    // concatenation on every platform (normalize then translates the
+    // separators to the local style).
+    final resolved = p.normalize('$root$filePath');
+    if (!p.isWithin(root, resolved)) {
+      // Fail closed: a path that escapes the documents directory
+      // (e.g. one containing '..') must never be accessed.
+      throw StateError(
+        'Refusing to access a path outside the documents directory: '
+        '$filePath',
+      );
+    }
+    return File(resolved);
   }
 
   static Directory getRootDirectory() => Directory(documentsDirectory);
