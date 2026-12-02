@@ -51,7 +51,7 @@ class Pencil extends Pen {
       _shadingSum = 0;
       _shadingSamples = 0;
     }
-    _shadingSum += shadingFromTilt(tilt);
+    if (stows.shadeWithTilt.value) _shadingSum += shadingFromTilt(tilt);
     _shadingSamples++;
     stroke.shading = _shadingSum / _shadingSamples;
   }

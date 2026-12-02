@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/flavor_config.dart';
+import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/pencil.dart';
 import 'package:sbn/has_size.dart';
 
@@ -52,6 +53,12 @@ void main() {
     final normalHeight = normal.highQualityPath.getBounds().height;
     final shadedHeight = shaded.highQualityPath.getBounds().height;
     expect(shadedHeight, greaterThan(normalHeight * 2));
+  });
+
+  test('Tilt is ignored when turned off in the settings', () {
+    stows.shadeWithTilt.value = false;
+    addTearDown(() => stows.shadeWithTilt.value = true);
+    expect(drawLine(degrees(85)).shading, 0);
   });
 
   test('Shading is the average over the stroke', () {

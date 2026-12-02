@@ -113,6 +113,7 @@ settings:
     editorToolbarShowInFullscreen: Show the toolbar in fullscreen mode
     editorAutoInvert: Invert notes in dark mode
     preferGreyscale: Prefer greyscale colors
+    shadeWithTilt: Shade with the pencil
     maxImageSize: Maximum image size
     autoClearWhiteboardOnExit: Auto-clear the whiteboard
     disableEraserAfterUse: Auto-disable the eraser
@@ -131,6 +132,7 @@ settings:
     hyperlegibleFont: Increases legibility for users with low vision
     allowInsecureConnections: (Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates
     preferGreyscale: For e-ink displays
+    shadeWithTilt: Tilt your stylus to make pencil strokes wider and lighter
     autoClearWhiteboardOnExit: Clears the whiteboard after you exit the app
     disableEraserAfterUse: Automatically switches back to the pen after using the eraser
     maxImageSize: Larger images will be compressed
