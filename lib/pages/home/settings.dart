@@ -595,6 +595,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ],
                 SettingsSwitch(
+                  title: t.settings.prefLabels.syncOnlyOverWifi,
+                  subtitle: t.settings.prefDescriptions.syncOnlyOverWifi,
+                  icon: Icons.wifi,
+                  pref: stows.syncOnlyOverWifi,
+                ),
+                SettingsSwitch(
                   title: t.settings.prefLabels.allowInsecureConnections,
                   subtitle:
                       t.settings.prefDescriptions.allowInsecureConnections,

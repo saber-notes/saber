@@ -677,6 +677,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Allow insecure connections'
 	String get allowInsecureConnections => 'Allow insecure connections';
 
+	/// en: 'Sync only over Wi-Fi'
+	String get syncOnlyOverWifi => 'Sync only over Wi-Fi';
+
 	/// en: 'Toolbar position'
 	String get editorToolbarAlignment => 'Toolbar position';
 
@@ -745,6 +748,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates'
 	String get allowInsecureConnections => '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates';
+
+	/// en: 'Pause syncing while on mobile data'
+	String get syncOnlyOverWifi => 'Pause syncing while on mobile data';
 
 	/// en: 'For e-ink displays'
 	String get preferGreyscale => 'For e-ink displays';
