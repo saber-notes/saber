@@ -21,6 +21,7 @@ import 'package:saber/components/canvas/canvas.dart';
 import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/palm_rejection.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
@@ -526,7 +527,15 @@ class EditorState extends State<Editor> {
         .notifyListenersPlease(); // un-select active image
 
     _lastSeenPointerCountTimer?.cancel();
-    if (lastSeenPointerCount >= 2) {
+    final isLoneStylus =
+        details.pointerCount == 1 &&
+        details.kind != null &&
+        isStylusKind(details.kind!);
+    if (isLoneStylus) {
+      // the stylus replaced rejected palm touches, so this isn't
+      // the tail end of a zoom gesture
+      lastSeenPointerCount = 1;
+    } else if (lastSeenPointerCount >= 2) {
       // was a zoom gesture, ignore
       lastSeenPointerCount = lastSeenPointerCount;
       return false;
@@ -758,7 +767,10 @@ class EditorState extends State<Editor> {
     });
   }
 
+  HistoricAdd? _lastStrokeHistoric;
+
   void onDrawEnd(ScaleEndDetails details) {
+    _lastStrokeHistoric = null;
     if (dragPageIndex == null) {
       return;
     }
@@ -778,7 +790,8 @@ class EditorState extends State<Editor> {
 
         createPage(newStroke.pageIndex);
         page.insertStroke(newStroke);
-        history.recordChange(HistoricAdd(strokes: [newStroke], images: []));
+        _lastStrokeHistoric = HistoricAdd(strokes: [newStroke], images: []);
+        history.recordChange(_lastStrokeHistoric!);
       } else if (currentTool is Eraser) {
         final erased = (currentTool as Eraser).onDragEnd();
         if (stylusButtonWasPressed || stows.disableEraserAfterUse.value) {
@@ -836,6 +849,15 @@ class EditorState extends State<Editor> {
     _lastSeenPointerCountTimer = Timer(const Duration(milliseconds: 10), () {
       lastSeenPointerCount = 0;
     });
+  }
+
+  void onPalmDrawRejected() {
+    final historic = _lastStrokeHistoric;
+    _lastStrokeHistoric = null;
+    if (historic == null) return;
+    if (!history.canUndo || history.peekUndo() != historic) return;
+    undo(history.removeAccidentalStroke());
+    autosaveAfterDelay();
   }
 
   void updatePointerData(PointerDeviceKind kind, double? pressure) {
@@ -1489,6 +1511,7 @@ class EditorState extends State<Editor> {
       filePath: coreInfo.filePath,
       isDrawGesture: isDrawGesture,
       onInteractionEnd: onInteractionEnd,
+      onPalmDrawRejected: onPalmDrawRejected,
       onDrawStart: onDrawStart,
       onDrawUpdate: onDrawUpdate,
       onDrawEnd: onDrawEnd,

@@ -9,6 +9,7 @@ import 'package:keybinder/keybinder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/hud/canvas_hud.dart';
 import 'package:saber/components/canvas/interactive_canvas.dart';
+import 'package:saber/components/canvas/palm_rejection.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
@@ -22,6 +23,7 @@ class CanvasGestureDetector extends StatefulWidget {
     required this.filePath,
     required this.isDrawGesture,
     this.onInteractionEnd,
+    this.onPalmDrawRejected,
     required this.onDrawStart,
     required this.onDrawUpdate,
     required this.onDrawEnd,
@@ -47,6 +49,7 @@ class CanvasGestureDetector extends StatefulWidget {
   final ValueChanged<ScaleStartDetails> onDrawStart;
   final ValueChanged<ScaleUpdateDetails> onDrawUpdate;
   final ValueChanged<ScaleEndDetails> onDrawEnd;
+  final VoidCallback? onPalmDrawRejected;
 
   /// Called when the pressure of the stylus changes.
   /// The [pressure] value is normalized into a range of 0 to 1.
@@ -406,10 +409,14 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
         transformation;
   }
 
+  final _palmRejection = PalmRejection();
+
   void _listenerPointerEvent(PointerEvent event) {
-    final isStylus =
-        event.kind == PointerDeviceKind.stylus ||
-        event.kind == PointerDeviceKind.invertedStylus;
+    _palmRejection.handleEvent(event);
+    // Otherwise a palm would overwrite the stylus's pressure mid-stroke
+    if (_palmRejection.isPalm(event)) return;
+
+    final isStylus = isStylusKind(event.kind);
     if (isStylus && event is PointerDownEvent) {
       _detectStylusButton(event);
     }
@@ -442,7 +449,8 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
   var stylusButtonWasPressed = false;
 
   void _listenerPointerHoverEvent(PointerEvent event) {
-    if (event.kind != .stylus && event.kind != .invertedStylus) return;
+    _palmRejection.handleEvent(event);
+    if (!isStylusKind(event.kind)) return;
 
     // Apparently flutter synthesizes a hover event on pointer down,
     // so these are used to detect when hovering ends
@@ -465,6 +473,9 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
   }
 
   void _listenerPointerUpEvent(PointerEvent event) {
+    _palmRejection.handleEvent(event);
+    if (_palmRejection.isPalm(event)) return;
+
     widget.updatePointerData(event.kind, null);
     if (stylusButtonWasPressed) {
       stylusButtonWasPressed = false;
@@ -482,6 +493,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
           onPointerDown: _listenerPointerEvent,
           onPointerMove: _listenerPointerEvent,
           onPointerUp: _listenerPointerUpEvent,
+          onPointerCancel: _palmRejection.handleEvent,
           onPointerHover: _listenerPointerHoverEvent,
           child: GestureDetector(
             child: LayoutBuilder(
@@ -511,6 +523,8 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
                   onDrawStart: widget.onDrawStart,
                   onDrawUpdate: widget.onDrawUpdate,
                   onDrawEnd: widget.onDrawEnd,
+                  palmRejection: _palmRejection,
+                  onPalmDrawRejected: widget.onPalmDrawRejected,
 
                   builder: (BuildContext context, Quad viewport) {
                     return _PagesBuilder(
