@@ -34,6 +34,13 @@ class Stroke {
   bool pressureEnabled;
   final StrokeOptions options;
 
+  /// How much the stroke looks like shading with the side of a pencil,
+  /// from 0 (normal) to 1 (stylus held almost flat).
+  /// Shading strokes are wider and lighter.
+  double shading = 0;
+  double get shadingSizeFactor => 1 + 2 * shading;
+  double get shadingOpacity => 1 - 0.6 * shading;
+
   List<Offset>? _lowQualityPolygon, _highQualityPolygon;
   List<Offset> get lowQualityPolygon =>
       _lowQualityPolygon ??= getPolygon(quality: .low);
@@ -142,13 +149,15 @@ class Stroke {
     }
 
     return Stroke(
-      color: color,
-      pressureEnabled: pressureEnabled,
-      options: options,
-      pageIndex: pageIndex,
-      page: page,
-      toolId: toolId,
-    )..points.addAll(points);
+        color: color,
+        pressureEnabled: pressureEnabled,
+        options: options,
+        pageIndex: pageIndex,
+        page: page,
+        toolId: toolId,
+      )
+      ..shading = (json['sh'] as num?)?.toDouble() ?? 0
+      ..points.addAll(points);
   }
   Map<String, dynamic> toJson() {
     // these json keys should not be the same as the ones in [StrokeOptions.toJson]
@@ -162,6 +171,7 @@ class Stroke {
       'ty': toolId.id,
       'pe': pressureEnabled,
       'c': color.toARGB32(),
+      if (shading > 0) 'sh': shading,
     }..addAll(options.toJson());
   }
 
@@ -227,15 +237,18 @@ class Stroke {
     final rememberSimulatedPressure =
         quality == .high && options.simulatePressure && options.isComplete;
 
+    final sizedOptions = shading > 0
+        ? options.copyWith(size: options.size * shadingSizeFactor)
+        : options;
     final polygon = getStroke(
       skipPoints(points, quality.N),
       options: quality.isLowQuality
-          ? options.copyWith(
+          ? sizedOptions.copyWith(
               simulatePressure: false,
               smoothing: 0,
               streamline: 0,
             )
-          : options,
+          : sizedOptions,
       rememberSimulatedPressure: rememberSimulatedPressure,
     );
 
@@ -400,14 +413,17 @@ class Stroke {
     }
   }
 
-  Stroke copy() => Stroke(
-    color: color,
-    pressureEnabled: pressureEnabled,
-    options: options.copyWith(),
-    pageIndex: pageIndex,
-    page: page,
-    toolId: toolId,
-  )..points.addAll(points);
+  Stroke copy() =>
+      Stroke(
+          color: color,
+          pressureEnabled: pressureEnabled,
+          options: options.copyWith(),
+          pageIndex: pageIndex,
+          page: page,
+          toolId: toolId,
+        )
+        ..shading = shading
+        ..points.addAll(points);
 }
 
 class StrokeQuality {
