@@ -124,12 +124,17 @@ class CanvasPainter extends CustomPainter {
           paint.shader = page.pencilShader
             ..setFloat(0, color.r)
             ..setFloat(1, color.g)
-            ..setFloat(2, color.b);
+            ..setFloat(2, color.b)
+            ..setFloat(3, stroke.shadingOpacity);
           paint.maskFilter = _getPencilMaskFilter(stroke.options.size);
         } else {
           // Fast imitation of pencil when zoomed out
           final background = invert ? Colors.black : Colors.white;
-          paint.color = Color.lerp(background, color, 0.6)!;
+          paint.color = Color.lerp(
+            background,
+            color,
+            0.6 * stroke.shadingOpacity,
+          )!;
         }
       }
 
@@ -170,7 +175,8 @@ class CanvasPainter extends CustomPainter {
       paint.shader = page.pencilShader
         ..setFloat(0, color.r)
         ..setFloat(1, color.g)
-        ..setFloat(2, color.b);
+        ..setFloat(2, color.b)
+        ..setFloat(3, currentStroke!.shadingOpacity);
       paint.maskFilter = _getPencilMaskFilter(currentStroke!.options.size);
     }
 

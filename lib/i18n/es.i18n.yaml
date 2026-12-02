@@ -113,6 +113,7 @@ settings:
     editorToolbarShowInFullscreen: Mostrar la barra de herramientas del editor en el modo de pantalla completa
     editorAutoInvert: Invertir notas en el modo oscuro
     preferGreyscale: Preferir colores en escala de grises
+    shadeWithTilt: Sombrear con el lápiz
     maxImageSize: Tamaño máximo de la imagen
     autoClearWhiteboardOnExit: Borrar la pizarra después de salir de la aplicación
     disableEraserAfterUse: Desactivar automáticamente la goma de borrar
@@ -131,6 +132,7 @@ settings:
     hyperlegibleFont: Atkinson Hyperlegible aumenta la legibilidad para lectores con poca visión
     allowInsecureConnections: (No recomendado) Autorizar a Saber a conectarse a servidores con certificados autofirmados o no fiables
     preferGreyscale: Para pantallas con tinta electrónica
+    shadeWithTilt: Inclina el bolígrafo para que los trazos del lápiz sean más anchos y claros
     autoClearWhiteboardOnExit: Aún se sincronizará con tus otros dispositivos
     disableEraserAfterUse: Volver automáticamente al bolígrafo tras usar la goma
     maxImageSize: Las imágenes más grandes que este valor serán comprimidas
