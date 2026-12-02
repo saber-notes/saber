@@ -94,6 +94,7 @@ class PalmRejectingScaleGestureRecognizer extends ScaleGestureRecognizer {
 
   @override
   void handleEvent(PointerEvent event) {
+    palmRejection.handleEvent(event);
     final touch = _touches[event.pointer];
     if (touch != null) {
       if (event is PointerUpEvent || event is PointerCancelEvent) {

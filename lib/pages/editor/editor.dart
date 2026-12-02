@@ -767,10 +767,11 @@ class EditorState extends State<Editor> {
     });
   }
 
-  HistoricAdd? _lastStrokeHistoric;
+  /// The history item recorded by the last [onDrawEnd], if any.
+  Historic? _lastDrawHistoric;
 
   void onDrawEnd(ScaleEndDetails details) {
-    _lastStrokeHistoric = null;
+    _lastDrawHistoric = null;
     if (dragPageIndex == null) {
       return;
     }
@@ -790,8 +791,9 @@ class EditorState extends State<Editor> {
 
         createPage(newStroke.pageIndex);
         page.insertStroke(newStroke);
-        _lastStrokeHistoric = HistoricAdd(strokes: [newStroke], images: []);
-        history.recordChange(_lastStrokeHistoric!);
+        history.recordChange(
+          _lastDrawHistoric = HistoricAdd(strokes: [newStroke], images: []),
+        );
       } else if (currentTool is Eraser) {
         final erased = (currentTool as Eraser).onDragEnd();
         if (stylusButtonWasPressed || stows.disableEraserAfterUse.value) {
@@ -800,13 +802,15 @@ class EditorState extends State<Editor> {
           currentTool = _lastNonEraserTool;
         }
         if (erased.isEmpty) return;
-        history.recordChange(HistoricDelete(strokes: erased, images: []));
+        history.recordChange(
+          _lastDrawHistoric = HistoricDelete(strokes: erased, images: []),
+        );
       } else if (currentTool is Select) {
         if (moveOffset == .zero) return;
         final select = currentTool as Select;
         if (select.doneSelecting) {
           history.recordChange(
-            HistoricMove(
+            _lastDrawHistoric = HistoricMove(
               pageIndex: select.selectResult.pageIndex,
               prevPageIndex: select.selectResult.pageIndexStart!,
               strokes: select.selectResult.strokes,
@@ -852,11 +856,11 @@ class EditorState extends State<Editor> {
   }
 
   void onPalmDrawRejected() {
-    final historic = _lastStrokeHistoric;
-    _lastStrokeHistoric = null;
+    final historic = _lastDrawHistoric;
+    _lastDrawHistoric = null;
     if (historic == null) return;
     if (!history.canUndo || history.peekUndo() != historic) return;
-    undo(history.removeAccidentalStroke());
+    undo(history.discardLastChange());
     autosaveAfterDelay();
   }
 

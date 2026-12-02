@@ -872,7 +872,12 @@ class _InteractiveCanvasViewerState extends State<InteractiveCanvasViewer>
     if (isCurrentGestureADrawGesture) {
       isCurrentGestureADrawGesture = false;
       widget.onDrawEnd?.call(details);
-      if (revertPalm) widget.onPalmDrawRejected?.call();
+      if (revertPalm) {
+        if (_transformAtGestureStart != null) {
+          _transformer.value = _transformAtGestureStart!;
+        }
+        widget.onPalmDrawRejected?.call();
+      }
       return;
     }
 
