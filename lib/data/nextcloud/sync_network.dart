@@ -10,7 +10,8 @@ abstract class SyncNetwork {
 
   static bool isUnmetered(List<ConnectivityResult> results) =>
       results.contains(ConnectivityResult.wifi) ||
-      results.contains(ConnectivityResult.ethernet);
+      results.contains(ConnectivityResult.ethernet) ||
+      results.contains(ConnectivityResult.other);
 
   static Future<bool> isSyncAllowed() async {
     if (!stows.syncOnlyOverWifi.value) return true;

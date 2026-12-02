@@ -45,6 +45,7 @@ class const SaberSyncInterface()
       recursive: true,
     )) {
       if (localFile is! File) continue;
+      if (!await SyncNetwork.isSyncAllowed()) return const [];
 
       final syncFile = await getSyncFileFromLocalFile(localFile);
 
