@@ -288,6 +288,18 @@ void main() {
     expect(drawStarts, 0);
   });
 
+  test('Nothing is rejected when turned off in the settings', () {
+    var enabled = true;
+    final palmRejection = PalmRejection(isEnabled: () => enabled)
+      ..handleEvent(const PointerDownEvent(pointer: 1, kind: .stylus));
+    const touch = PointerDownEvent(pointer: 2, kind: .touch, radiusMajor: 50);
+    expect(palmRejection.isPalm(touch), isTrue);
+
+    enabled = false;
+    expect(palmRejection.isPalm(touch), isFalse);
+    expect(palmRejection.isLargeContact(touch), isFalse);
+  });
+
   group('Large contact area', () {
     PointerDownEvent bigTouch(Duration timeStamp) => PointerDownEvent(
       pointer: 1,

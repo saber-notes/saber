@@ -6,6 +6,12 @@ bool isStylusKind(PointerDeviceKind kind) =>
 /// Decides whether a touch is likely to be a palm (or a resting finger)
 /// rather than an intentional touch, based on what the stylus is doing.
 class PalmRejection {
+  new({this.isEnabled = _alwaysEnabled});
+
+  /// Lets the user turn palm rejection off in the settings.
+  final bool Function() isEnabled;
+  static bool _alwaysEnabled() => true;
+
   /// Touches are rejected for this long after the last stylus event,
   /// so that hovering (e.g. Apple Pencil on M2+ iPads) or briefly lifting
   /// the stylus between words still counts as the stylus being in use.
@@ -47,9 +53,10 @@ class PalmRejection {
   /// Only applied once a stylus has been used, so that finger-only users
   /// with large contact areas aren't affected.
   bool isLargeContact(PointerEvent event) =>
-      _stylusSeen && event.radiusMajor >= palmRadius;
+      isEnabled() && _stylusSeen && event.radiusMajor >= palmRadius;
 
   bool isPalm(PointerEvent event) =>
+      isEnabled() &&
       event.kind == .touch &&
       (isStylusActive(event.timeStamp) || isLargeContact(event));
 }
@@ -79,13 +86,14 @@ class PalmRejectingScaleGestureRecognizer extends ScaleGestureRecognizer {
   void addAllowedPointer(PointerDownEvent event) {
     if (isStylusKind(event.kind)) {
       palmRejection.handleEvent(event);
-      for (final MapEntry(key: pointer, value: touch)
-          in _touches.entries.toList()) {
-        _rejectTouch(
-          pointer,
-          revert: event.timeStamp - touch.down <= PalmRejection.palmLeadTime,
-        );
-      }
+      if (palmRejection.isEnabled())
+        for (final MapEntry(key: pointer, value: touch)
+            in _touches.entries.toList()) {
+          _rejectTouch(
+            pointer,
+            revert: event.timeStamp - touch.down <= PalmRejection.palmLeadTime,
+          );
+        }
     } else if (event.kind == .touch) {
       _touches[event.pointer] = (down: event.timeStamp, last: event);
     }

@@ -409,7 +409,9 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
         transformation;
   }
 
-  final _palmRejection = PalmRejection();
+  final _palmRejection = PalmRejection(
+    isEnabled: () => stows.palmRejection.value,
+  );
 
   void _listenerPointerEvent(PointerEvent event) {
     _palmRejection.handleEvent(event);
