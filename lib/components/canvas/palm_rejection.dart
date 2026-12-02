@@ -133,6 +133,8 @@ class PalmRejectingScaleGestureRecognizer extends ScaleGestureRecognizer {
         position: last.position,
       ).transformed(last.transform),
     );
+    // Also stops the palm from moving images or tapping on text
+    GestureBinding.instance.cancelPointer(pointer);
   }
 
   @override

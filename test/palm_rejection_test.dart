@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/interactive_canvas.dart';
 import 'package:saber/components/canvas/palm_rejection.dart';
+import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/flavor_config.dart';
 
@@ -189,18 +190,19 @@ void main() {
     expect(palmDrawsRejected, 1);
   });
 
-  testWidgets('Touches are ignored while the stylus hovers', (tester) async {
+  Future<void> pumpCanvasGestureDetector(
+    WidgetTester tester, {
+    required bool Function(ScaleStartDetails) isDrawGesture,
+    List<EditorPage> pages = const [],
+    Widget Function(BuildContext, int)? pageBuilder,
+  }) async {
     FlavorConfig.setup();
-    var gestureStarts = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: CanvasGestureDetector(
             filePath: '',
-            isDrawGesture: (_) {
-              gestureStarts++;
-              return false;
-            },
+            isDrawGesture: isDrawGesture,
             onDrawStart: (_) {},
             onDrawUpdate: (_) {},
             onDrawEnd: (_) {},
@@ -210,19 +212,34 @@ void main() {
             onStylusButtonChanged: (_) {},
             undo: () {},
             redo: () {},
-            pages: const [],
+            pages: pages,
             initialPageIndex: null,
-            pageBuilder: (_, _) => const SizedBox(),
+            pageBuilder: pageBuilder ?? (_, _) => const SizedBox(),
             placeholderPageBuilder: (_, _) => const SizedBox(),
             isTextEditing: () => false,
           ),
         ),
       ),
     );
+  }
 
+  Future<TestGesture> hoverStylus(WidgetTester tester) async {
     final stylus = await tester.createGesture(kind: .stylus, pointer: 1);
     await stylus.addPointer(location: const Offset(300, 200));
     await stylus.moveTo(const Offset(310, 200), timeStamp: ms(10));
+    return stylus;
+  }
+
+  testWidgets('Touches are ignored while the stylus hovers', (tester) async {
+    var gestureStarts = 0;
+    await pumpCanvasGestureDetector(
+      tester,
+      isDrawGesture: (_) {
+        gestureStarts++;
+        return false;
+      },
+    );
+    final stylus = await hoverStylus(tester);
 
     final palm = await drag(
       tester,
@@ -245,6 +262,44 @@ void main() {
     expect(gestureStarts, 1);
 
     await stylus.removePointer(timeStamp: ms(2100));
+  });
+
+  testWidgets('A palm cannot drag things on the page', (tester) async {
+    var pans = 0;
+    await pumpCanvasGestureDetector(
+      tester,
+      isDrawGesture: (_) => false,
+      pages: [EditorPage(size: const Size(800, 600))],
+      pageBuilder: (_, _) => GestureDetector(
+        behavior: .opaque,
+        onPanUpdate: (_) => pans++,
+        child: const SizedBox(width: 800, height: 600),
+      ),
+    );
+
+    final finger = await drag(
+      tester,
+      const Offset(400, 300),
+      kind: .touch,
+      pointer: 2,
+      at: .zero,
+    );
+    await finger.up(timeStamp: ms(30));
+    expect(pans, greaterThan(0), reason: 'Fingers can drag without a stylus');
+
+    pans = 0;
+    final stylus = await hoverStylus(tester);
+    final palm = await drag(
+      tester,
+      const Offset(400, 300),
+      kind: .touch,
+      pointer: 3,
+      at: ms(100),
+    );
+    await palm.up(timeStamp: ms(130));
+    expect(pans, 0);
+
+    await stylus.removePointer(timeStamp: ms(200));
   });
 
   testWidgets('Touches work again after the stylus is lifted', (tester) async {
