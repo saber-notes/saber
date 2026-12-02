@@ -573,6 +573,7 @@ class EditorState extends State<Editor> {
   void onDrawStart(ScaleStartDetails details) {
     final page = coreInfo.pages[dragPageIndex!];
     final position = page.renderBox!.globalToLocal(details.focalPoint);
+    _couldRedoBeforeDraw = history.canRedo;
     history.canRedo = false;
 
     if (currentTool is Pen) {
@@ -767,11 +768,15 @@ class EditorState extends State<Editor> {
     });
   }
 
-  /// The history item recorded by the last [onDrawEnd], if any.
+  /// What the last draw gesture did, in case it was a palm
+  /// and needs to be reverted by [onPalmDrawRejected].
+  var _couldRedoBeforeDraw = false;
   Historic? _lastDrawHistoric;
+  var _lastDrawMadeSelection = false;
 
   void onDrawEnd(ScaleEndDetails details) {
     _lastDrawHistoric = null;
+    _lastDrawMadeSelection = false;
     if (dragPageIndex == null) {
       return;
     }
@@ -827,6 +832,7 @@ class EditorState extends State<Editor> {
         } else {
           shouldSave = false;
           select.onDragEnd(page.strokes, page.images);
+          _lastDrawMadeSelection = true;
 
           if (select.selectResult.isEmpty) {
             Select.currentSelect.unselect();
@@ -857,10 +863,19 @@ class EditorState extends State<Editor> {
 
   void onPalmDrawRejected() {
     final historic = _lastDrawHistoric;
+    final madeSelection = _lastDrawMadeSelection;
     _lastDrawHistoric = null;
+    _lastDrawMadeSelection = false;
+
+    if (madeSelection) {
+      Select.currentSelect.unselect();
+      setState(() {});
+    }
+
     if (historic == null) return;
     if (!history.canUndo || history.peekUndo() != historic) return;
     undo(history.discardLastChange());
+    history.canRedo = _couldRedoBeforeDraw;
     autosaveAfterDelay();
   }
 
