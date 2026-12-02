@@ -22,12 +22,13 @@ abstract class SyncNetwork {
     }
   }
 
-  static StreamSubscription<List<ConnectivityResult>>? _subscription;
+  static var _listening = false;
 
   static void listen(void Function() onSyncAllowed) {
-    if (_subscription != null) return;
+    if (_listening) return;
+    _listening = true;
 
-    _subscription = _connectivity.onConnectivityChanged.listen((results) {
+    _connectivity.onConnectivityChanged.listen((results) {
       if (stows.syncOnlyOverWifi.value && isUnmetered(results)) {
         log.info('Connected to an unmetered network, resuming sync');
         onSyncAllowed();
@@ -40,7 +41,7 @@ abstract class SyncNetwork {
 }
 
 class SyncNotAllowedOnNetwork implements Exception {
-  const SyncNotAllowedOnNetwork();
+  const new();
 
   @override
   String toString() =>

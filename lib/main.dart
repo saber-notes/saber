@@ -173,6 +173,12 @@ void setupBackgroundSync() {
   if (!stows.syncInBackground.value) return;
 
   Workmanager().initialize(doBackgroundSync);
+  registerBackgroundSync();
+  stows.syncOnlyOverWifi.removeListener(registerBackgroundSync);
+  stows.syncOnlyOverWifi.addListener(registerBackgroundSync);
+}
+
+void registerBackgroundSync() {
   const uniqueName = 'background-sync';
   const initialDelay = Duration(hours: 12);
   final constraints = Constraints(
@@ -182,6 +188,7 @@ void setupBackgroundSync() {
     requiresDeviceIdle: true,
     requiresStorageNotLow: true,
   );
+  final inputData = {syncOnlyOverWifiInputKey: stows.syncOnlyOverWifi.value};
 
   if (Platform.isAndroid)
     Workmanager().registerPeriodicTask(
@@ -190,6 +197,8 @@ void setupBackgroundSync() {
       frequency: initialDelay,
       initialDelay: initialDelay,
       constraints: constraints,
+      inputData: inputData,
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     );
   else if (Platform.isIOS)
     Workmanager().registerOneOffTask(
@@ -197,12 +206,17 @@ void setupBackgroundSync() {
       uniqueName,
       initialDelay: initialDelay,
       constraints: constraints,
+      inputData: inputData,
+      existingWorkPolicy: ExistingWorkPolicy.replace,
     );
 }
 
+const syncOnlyOverWifiInputKey = 'syncOnlyOverWifi';
+
 @pragma('vm:entry-point')
 void doBackgroundSync() {
-  Workmanager().executeTask((_, _) async {
+  Workmanager().executeTask((_, inputData) async {
+    stows.syncOnlyOverWifi.value = inputData?[syncOnlyOverWifiInputKey] == true;
     FlavorConfig.setupFromEnvironment();
     StrokeOptionsExtension.setDefaults();
     Editor.canRasterPdf = false;
