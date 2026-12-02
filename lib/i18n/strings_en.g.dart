@@ -695,6 +695,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Auto-clear the whiteboard'
 	String get autoClearWhiteboardOnExit => 'Auto-clear the whiteboard';
 
+	/// en: '2-page horizontal'
+	String get twoPageHorizontal => '2-page horizontal';
+
 	/// en: 'Auto-disable the eraser'
 	String get disableEraserAfterUse => 'Auto-disable the eraser';
 

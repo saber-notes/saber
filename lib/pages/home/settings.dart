@@ -360,6 +360,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   icon: Icons.cleaning_services,
                   pref: stows.autoClearWhiteboardOnExit,
                 ),
+                // This button enables horizontal mode.
+                SettingsSwitch(
+                  title: t.settings.prefLabels.twoPageHorizontal,
+                  icon: Icons.auto_stories,
+                  pref: stows.twoPageHorizontal,
+                ),
                 SettingsSwitch(
                   title: t.settings.prefLabels.disableEraserAfterUse,
                   subtitle: t.settings.prefDescriptions.disableEraserAfterUse,
