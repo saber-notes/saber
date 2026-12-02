@@ -76,4 +76,15 @@ void main() {
     expect(loaded.shading, moreOrLessEquals(0.5));
     expect(loaded.copy().shading, moreOrLessEquals(0.5));
   });
+
+  test('Invalid saved shading is clamped', () {
+    Stroke load(num shading) => Stroke.fromJson(
+      drawLine(degrees(65)).toJson()..['sh'] = shading,
+      fileVersion: 19,
+      pageIndex: 0,
+      page: const HasSize(Size(1000, 1000)),
+    );
+    expect(load(5).shading, 1);
+    expect(load(-1).shading, 0);
+  });
 }

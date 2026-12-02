@@ -156,7 +156,7 @@ class Stroke {
         page: page,
         toolId: toolId,
       )
-      ..shading = (json['sh'] as num?)?.toDouble() ?? 0
+      ..shading = ((json['sh'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0)
       ..points.addAll(points);
   }
   Map<String, dynamic> toJson() {

@@ -851,7 +851,8 @@ class EditorState extends State<Editor> {
   ) {
     currentPointerKind = kind;
     currentPressure = pressure;
-    currentTilt = tilt;
+    // Other pointers (e.g. a resting palm) must not reset the stylus tilt
+    if (kind == .stylus || kind == .invertedStylus) currentTilt = tilt;
   }
 
   void onHovering() {

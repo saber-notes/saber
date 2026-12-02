@@ -9,14 +9,15 @@ import 'package:saber/pages/editor/editor.dart';
 import 'utils/test_mock_channel_handlers.dart';
 
 void main() {
-  testWidgets('Stylus tilt reaches the pencil stroke', (tester) async {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
     setupMockPathProvider();
     setupMockPrinting();
     FlavorConfig.setup();
-    await tester.runAsync(
-      () => Future.wait([FileManager.init(), PencilShader.init()]),
-    );
+    await Future.wait([FileManager.init(), PencilShader.init()]);
+  });
 
+  testWidgets('Stylus tilt reaches the pencil stroke', (tester) async {
     await tester.pumpWidget(MaterialApp(home: Editor()));
     final state = tester.state<EditorState>(find.byType(Editor));
     addTearDown(state.cancelAutosaveAndMarkSaved);
@@ -61,5 +62,18 @@ void main() {
     final strokes = state.coreInfo.pages.first.strokes;
     expect(strokes, hasLength(1));
     expect(strokes.single.shading, 1);
+  });
+
+  testWidgets('Other pointers do not reset the stylus tilt', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Editor()));
+    final state = tester.state<EditorState>(find.byType(Editor));
+    addTearDown(state.cancelAutosaveAndMarkSaved);
+
+    state.updatePointerData(.stylus, 0.5, 1.2);
+    state.updatePointerData(.touch, null, 0);
+    expect(state.currentTilt, 1.2);
+
+    state.updatePointerData(.stylus, null, 0);
+    expect(state.currentTilt, 0);
   });
 }
