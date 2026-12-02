@@ -22,7 +22,7 @@ home:
   create:
     newNote: 새노트
     importNote(OUTDATED): 가져오기 참고 사항
-    importNote: 노트 가져오기
+    importNote: 노트 불러오기
   welcome: 세이버에 환영합니다
   noFiles: 파일 없음
   noPreviewAvailable: 미리보기 없음
@@ -34,8 +34,8 @@ home:
     folderNameEmpty(OUTDATED): 폴더 이름은 비어 있을 수 없습니다
     folderNameContainsSlash(OUTDATED): 폴더 이름에 슬래시(/)를 포함할 수 없습니다.
     folderNameExists(OUTDATED): 폴더가 이미 존재합니다
-    folderNameEmpty: 폴더 이름은 비워둘 수 없습니다
-    folderNameContainsSlash: 폴더 이름에 슬래시(/)를 포함할 수 없습니다
+    folderNameEmpty: 폴더 이름은 공백일 수 없습니다
+    folderNameContainsSlash: 폴더 이름은 슬래시(/)를 포함할 수 없습니다
     folderNameExists: 폴더가 이미 존재합니다
   renameNote:
     renameNote: 노트 이름 바꿈
@@ -45,9 +45,9 @@ home:
     noteNameExists(OUTDATED): 이 이름의 메모가 이미 존재합니다
     noteNameForbiddenCharacters(OUTDATED): 노트 이름에 금지된 문자가 포함되어 있습니다.
     noteNameReserved(OUTDATED): 노트 이름 예약됨
-    noteNameExists: 동일한 이름의 노트가 이미 존재합니다
-    noteNameForbiddenCharacters: 노트 이름에 금지된 문자가 포함되어 있습니다
-    noteNameReserved: 예약된 노트 이름입니다
+    noteNameExists: 같은 이름의 노트가 이미 존재합니다
+    noteNameForbiddenCharacters: 노트 이름으로 사용될 수 없는 문자가 포함되어 있습니다
+    noteNameReserved: 노트 이름이 저장되었습니다
   moveNote:
     moveNote(OUTDATED): 메모 이동
     moveNotes(OUTDATED): $n개의 노트를 이동하세요
@@ -56,11 +56,11 @@ home:
     renamedTo(OUTDATED): 노트가 $newName으로 이름이 변경될 것입니다.
     multipleRenamedTo(OUTDATED): "다음 메모들은 이름이 변경될 것입니다:"
     numberRenamedTo(OUTDATED): $n 노트는 충돌을 피하기 위해 이름이 변경될 것입니다.
-    moveNote: 노트 이동
-    moveNotes: $n개 노트 이동
-    moveName: $f 이동
-    move: 이동
-    renamedTo: 노트의 이름이 $newName으로 변경됩니다
+    moveNote: 노트 이동하기
+    moveNotes: 노트 $n개 이동하기
+    moveName: $f 이동하기
+    move: 이동하기
+    renamedTo: 노트 이름이 $newName으로 바뀝니다
     multipleRenamedTo: '다음 노트의 이름이 변경됩니다:'
     numberRenamedTo: 중복을 피하기 위해 $n개의 노트 이름이 변경됩니다
   deleteNoteDialog:
@@ -107,8 +107,8 @@ home:
   invalidFormat(OUTDATED): 선택하신 파일은 지원되지 않습니다. sbn, sbn2, sba 또는 pdf 파일을 선택해 주세요.
   createNewNote(OUTDATED): + 버튼을 탭하여 새 메모를 만드세요
   deleteNote(OUTDATED): 메모 삭제
-  invalidFormat: 지원되지 않는 파일입니다. sbn, sbn2, sba, pdf 파일을 선택해 주세요.
-  createNewNote: + 버튼을 탭하여 새 노트를 만드세요
+  invalidFormat: 지원되지 않는 파일 양식입니다. sbn, sbn2, sba, pdf 파일만 지원합니다.
+  createNewNote: + 버튼을 눌러 새 노트를 만들어보세요
   deleteNote: 노트 삭제
 sentry:
   consent:
