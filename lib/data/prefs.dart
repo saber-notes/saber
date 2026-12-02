@@ -90,6 +90,11 @@ class Stows {
     true,
     volatile: !_isOnMainIsolate,
   );
+  final syncOnlyOverWifi = PlainStow(
+    'syncOnlyOverWifi',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
 
   final appTheme = PlainStow(
     'appTheme',
