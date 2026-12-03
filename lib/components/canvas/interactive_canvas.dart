@@ -17,6 +17,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/canvas/palm_rejection.dart';
 import 'package:vector_math/vector_math_64.dart' show Matrix4, Quad, Vector3;
 
 typedef InteractiveCanvasViewerWidgetBuilder = Widget Function(
@@ -49,6 +50,8 @@ class InteractiveCanvasViewer extends StatefulWidget {
     this.transformationController,
     this.alignment,
     this.trackpadScrollCausesScale = false,
+    this.palmRejection,
+    this.onPalmDrawRejected,
     required Widget this.child,
   }) : assert(minScale > 0),
        assert(interactionEndFrictionCoefficient > 0),
@@ -96,6 +99,8 @@ class InteractiveCanvasViewer extends StatefulWidget {
     this.transformationController,
     this.alignment,
     this.trackpadScrollCausesScale = false,
+    this.palmRejection,
+    this.onPalmDrawRejected,
     required InteractiveCanvasViewerWidgetBuilder this.builder,
   }) : assert(minScale > 0),
        assert(interactionEndFrictionCoefficient > 0),
@@ -337,6 +342,14 @@ class InteractiveCanvasViewer extends StatefulWidget {
   /// A function to distinguish a draw gesture and a pan/zoom gesture.
   final bool Function(ScaleStartDetails scaleDetails)? isDrawGesture;
 
+  /// Shared with the parent so it can also see stylus hover events,
+  /// which don't reach the gesture recognizer.
+  final PalmRejection? palmRejection;
+
+  /// Called after [onDrawEnd] when the draw gesture turned out to be a palm,
+  /// so the stroke it made should be removed.
+  final VoidCallback? onPalmDrawRejected;
+
   /// Called when any gesture ends.
   final GestureScaleEndCallback? onInteractionEnd;
 
@@ -499,6 +512,10 @@ class _InteractiveCanvasViewerState extends State<InteractiveCanvasViewer>
   double? _rotationStart = 0; // Rotation at start of rotation gesture.
   double _currentRotation = 0; // Rotation of _transformationController.value.
   _GestureType? _gestureType;
+
+  late final _palmRejection = widget.palmRejection ?? PalmRejection();
+  Matrix4? _transformAtGestureStart;
+  var _revertPalmGesture = false;
 
   // -TODO(justinmc): Add rotateEnabled parameter to the widget and remove this
   // hardcoded value when the rotation feature is implemented.
@@ -741,6 +758,8 @@ class _InteractiveCanvasViewerState extends State<InteractiveCanvasViewer>
     _scaleStart = _transformer.value.getMaxScaleOnAxis();
     _referenceFocalPoint = _transformer.toScene(details.localFocalPoint);
     _rotationStart = _currentRotation;
+    _transformAtGestureStart = _transformer.value.clone();
+    _revertPalmGesture = false;
 
     if (widget.isDrawGesture?.call(details) ?? false) {
       isCurrentGestureADrawGesture = true;
@@ -847,9 +866,19 @@ class _InteractiveCanvasViewerState extends State<InteractiveCanvasViewer>
   void _onScaleEnd(ScaleEndDetails details) {
     widget.onInteractionEnd?.call(details);
 
+    final revertPalm = _revertPalmGesture;
+    _revertPalmGesture = false;
+
     if (isCurrentGestureADrawGesture) {
       isCurrentGestureADrawGesture = false;
-      return widget.onDrawEnd?.call(details);
+      widget.onDrawEnd?.call(details);
+      if (revertPalm) {
+        if (_transformAtGestureStart != null) {
+          _transformer.value = _transformAtGestureStart!;
+        }
+        widget.onPalmDrawRejected?.call();
+      }
+      return;
     }
 
     _scaleStart = null;
@@ -860,6 +889,12 @@ class _InteractiveCanvasViewerState extends State<InteractiveCanvasViewer>
     _scaleAnimation?.removeListener(_handleScaleAnimation);
     _controller.reset();
     _scaleController.reset();
+
+    if (revertPalm && _transformAtGestureStart != null) {
+      _transformer.value = _transformAtGestureStart!;
+      _currentAxis = null;
+      return;
+    }
 
     if (!_gestureIsSupported(_gestureType)) {
       _currentAxis = null;
@@ -926,6 +961,10 @@ class _InteractiveCanvasViewerState extends State<InteractiveCanvasViewer>
       case _GestureType.rotate || null:
         break;
     }
+  }
+
+  void _onPalmRejected({required bool revert}) {
+    if (revert) _revertPalmGesture = true;
   }
 
   // Handle mousewheel and web trackpad scroll events.
@@ -1114,13 +1153,32 @@ class _InteractiveCanvasViewerState extends State<InteractiveCanvasViewer>
     return Listener(
       key: _parentKey,
       onPointerSignal: _receivedPointerSignal,
-      child: GestureDetector(
+      child: RawGestureDetector(
         behavior: HitTestBehavior.opaque, // Necessary when panning off screen.
-        onScaleEnd: _onScaleEnd,
-        onScaleStart: _onScaleStart,
-        onScaleUpdate: _onScaleUpdate,
-        trackpadScrollCausesScale: widget.trackpadScrollCausesScale,
-        trackpadScrollToScaleFactor: Offset(0, -1 / widget.scaleFactor),
+        gestures: {
+          PalmRejectingScaleGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<
+                PalmRejectingScaleGestureRecognizer
+              >(
+                () => PalmRejectingScaleGestureRecognizer(
+                  debugOwner: this,
+                  palmRejection: _palmRejection,
+                ),
+                (instance) => instance
+                  ..onStart = _onScaleStart
+                  ..onUpdate = _onScaleUpdate
+                  ..onEnd = _onScaleEnd
+                  ..onPalmRejected = _onPalmRejected
+                  ..trackpadScrollCausesScale = widget.trackpadScrollCausesScale
+                  ..trackpadScrollToScaleFactor = Offset(
+                    0,
+                    -1 / widget.scaleFactor,
+                  )
+                  ..gestureSettings = MediaQuery.maybeGestureSettingsOf(
+                    context,
+                  ),
+              ),
+        },
         child: child,
       ),
     );
