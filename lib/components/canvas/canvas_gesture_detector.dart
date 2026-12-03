@@ -416,10 +416,9 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
   void _listenerPointerEvent(PointerEvent event) {
     _palmRejection.handleEvent(event);
     if (_palmRejection.isPalm(event)) {
-      // Also stops the palm from moving images or tapping on text
-      if (event is PointerDownEvent) {
-        GestureBinding.instance.cancelPointer(event.pointer);
-      }
+      // Also stops the palm from moving images or tapping on text,
+      // even if it started before the stylus was in use
+      GestureBinding.instance.cancelPointer(event.pointer);
       // Otherwise a palm would overwrite the stylus's pressure mid-stroke
       return;
     }

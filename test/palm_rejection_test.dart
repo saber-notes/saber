@@ -18,10 +18,11 @@ void main() {
     WidgetTester tester, {
     bool fingerDrawing = false,
     bool shareTracker = true,
+    bool enabled = true,
   }) async {
     controller = TransformationController();
     addTearDown(controller.dispose);
-    palmRejection = PalmRejection();
+    palmRejection = PalmRejection(isEnabled: () => enabled);
     drawUpdatePointerCounts = [];
     drawStarts = drawEnds = palmDrawsRejected = 0;
 
@@ -302,6 +303,42 @@ void main() {
     await stylus.removePointer(timeStamp: ms(200));
   });
 
+  testWidgets('A touch that was already moving stops when the stylus hovers', (
+    tester,
+  ) async {
+    var pans = 0;
+    await pumpCanvasGestureDetector(
+      tester,
+      isDrawGesture: (_) => false,
+      pages: [EditorPage(size: const Size(800, 600))],
+      pageBuilder: (_, _) => GestureDetector(
+        behavior: .opaque,
+        onPanUpdate: (_) => pans++,
+        child: const SizedBox(width: 800, height: 600),
+      ),
+    );
+
+    final palm = await drag(
+      tester,
+      const Offset(400, 300),
+      kind: .touch,
+      pointer: 2,
+      at: .zero,
+    );
+    expect(pans, greaterThan(0));
+
+    final stylus = await hoverStylus(tester);
+    // The move that reveals the palm may still get through
+    await palm.moveBy(const Offset(0, 20), timeStamp: ms(24));
+    pans = 0;
+    for (var i = 2; i <= 5; i++) {
+      await palm.moveBy(const Offset(0, 20), timeStamp: ms(20 + i * 4));
+    }
+    expect(pans, 0);
+
+    await stylus.removePointer(timeStamp: ms(200));
+  });
+
   testWidgets('Touches work again after the stylus is lifted', (tester) async {
     await pumpViewer(tester, shareTracker: false);
 
@@ -341,6 +378,32 @@ void main() {
 
     expect(controller.value.approxScale, greaterThan(1.5));
     expect(drawStarts, 0);
+  });
+
+  testWidgets('A stylus does not cancel touches when turned off', (
+    tester,
+  ) async {
+    await pumpViewer(tester, enabled: false);
+
+    final finger = await drag(
+      tester,
+      const Offset(500, 400),
+      kind: .touch,
+      pointer: 1,
+      at: .zero,
+    );
+    final stylus = await drag(
+      tester,
+      const Offset(300, 200),
+      kind: .stylus,
+      pointer: 2,
+      at: ms(100),
+    );
+    await stylus.up(timeStamp: ms(140));
+    await finger.up(timeStamp: ms(150));
+
+    expect(palmDrawsRejected, 0);
+    expect(controller.value.isIdentity(), isFalse);
   });
 
   test('Nothing is rejected when turned off in the settings', () {
