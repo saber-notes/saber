@@ -5,22 +5,22 @@ common:
 home:
   tabs:
     home: 홈
-    browse: 발견
+    browse: 탐색
     whiteboard: 화이트보드
     settings: 설정
   titles:
-    home: 최근노트
-    browse: 발견
+    home: 최근 노트
+    browse: 탐색
     whiteboard: 화이트보드
     settings: 설정
   tooltips:
-    newNote: 새노트
+    newNote: 새 노트
     showUpdateDialog(OUTDATED): 업데이트 대화 상자 표시
     exportNote(OUTDATED): 노트 내보내기
     showUpdateDialog: 업데이트 보기
     exportNote: 노트 내보내기
   create:
-    newNote: 새노트
+    newNote: 새 노트
     importNote(OUTDATED): 가져오기 참고 사항
     importNote: 노트 불러오기
   welcome: 세이버에 환영합니다
