@@ -46,6 +46,7 @@ class FolderUnlockDialog extends StatelessWidget {
         child: UnlockFolderScreen(
           folderPath: folderPath,
           onUnlocked: (_) => Navigator.of(context).pop(true),
+          onCancel: () => Navigator.of(context).pop(false),
         ),
       ),
     );

@@ -115,6 +115,14 @@ class _BrowsePageState extends State<BrowsePage> {
     findChildrenOfPath();
   }
 
+  /// Leaves a locked folder without opening it, back to the folder it was
+  /// entered from (PRD FR-47). The password screen is rendered in place on
+  /// this page, so it has no route of its own to pop.
+  void _cancelUnlock() {
+    final parent = p.dirname(path ?? '/');
+    _goTo(parent == '/' ? null : parent);
+  }
+
   Future findChildrenOfPath({bool fromFileListener = false}) async {
     if (!mounted) return;
 
@@ -172,6 +180,7 @@ class _BrowsePageState extends State<BrowsePage> {
             ? UnlockFolderScreen(
                 folderPath: path ?? '/',
                 onUnlocked: (_) => _checkLock(),
+                onCancel: _cancelUnlock,
               )
             // Resolving the lock; rendering nothing here is what keeps a
             // locked folder's contents out of the tree entirely.

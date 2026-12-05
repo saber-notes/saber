@@ -50,6 +50,27 @@ void main() {
       expect(find.text('subfolder'), findsNothing);
     });
 
+    testWidgets('cancel leaves the password screen for the folder above', (
+      tester,
+    ) async {
+      repository.locks.remove('/locked');
+      repository.locks['/locked/nested'] = lockAccepting('hunter2');
+
+      await tester.pumpWidget(_app(service, path: '/locked/nested'));
+      await tester.pumpAndSettle();
+      expect(find.text('This folder is locked.'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('This folder is locked.'), findsNothing);
+      expect(find.text('secret note'), findsOneWidget);
+      expect(await service.isOpen('/locked/nested'), isFalse);
+
+      final router = GoRouter.of(tester.element(find.byType(BrowsePage)));
+      expect(router.state.uri.queryParameters['path'], '/locked');
+    });
+
     testWidgets('a wrong password leaves the contents unbuilt', (tester) async {
       await tester.pumpWidget(_app(service));
       await tester.pumpAndSettle();

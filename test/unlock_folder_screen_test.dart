@@ -26,17 +26,19 @@ void main() {
 
   tearDown(() => service.dispose());
 
-  Widget app({ValueChanged<String>? onUnlocked}) => MaterialApp(
-    home: Scaffold(
-      body: FolderLockScope(
-        service: service,
-        child: UnlockFolderScreen(
-          folderPath: folder,
-          onUnlocked: onUnlocked ?? (_) {},
+  Widget app({ValueChanged<String>? onUnlocked, VoidCallback? onCancel}) =>
+      MaterialApp(
+        home: Scaffold(
+          body: FolderLockScope(
+            service: service,
+            child: UnlockFolderScreen(
+              folderPath: folder,
+              onUnlocked: onUnlocked ?? (_) {},
+              onCancel: onCancel ?? () {},
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   testWidgets('shows the PRD copy and starts in the password field', (
     tester,
@@ -152,47 +154,23 @@ void main() {
     expect(editable().obscureText, isTrue);
   });
 
-  testWidgets('cancel returns to the previous view without unlocking', (
+  testWidgets('cancel tells the host, and nothing is unlocked or read', (
     tester,
   ) async {
+    var cancelled = false;
     var opened = false;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: Center(
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(
-                      body: FolderLockScope(
-                        service: service,
-                        child: UnlockFolderScreen(
-                          folderPath: folder,
-                          onUnlocked: (_) => opened = true,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                child: const Text('open folder'),
-              ),
-            ),
-          ),
-        ),
-      ),
+      app(onUnlocked: (_) => opened = true, onCancel: () => cancelled = true),
     );
 
-    await tester.tap(find.text('open folder'));
-    await tester.pumpAndSettle();
-    expect(find.text('This folder is locked.'), findsOneWidget);
-
+    await tester.enterText(find.byType(TextField), password);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    expect(find.text('This folder is locked.'), findsNothing);
-    expect(find.text('open folder'), findsOneWidget);
+    expect(cancelled, isTrue);
     expect(opened, isFalse);
+    expect(repository.reads, 0);
+    expect(find.text('This folder is locked.'), findsOneWidget);
   });
 }
 

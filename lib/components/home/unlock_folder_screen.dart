@@ -7,15 +7,24 @@ import 'package:saber/i18n/strings.g.dart';
 /// (PRD FR-18).
 ///
 /// It is rendered in place of whatever the person tried to open, so cancelling
-/// simply returns to the previous view without unlocking (FR-10).
+/// simply returns to the previous view without unlocking (FR-10). The screen
+/// has no route of its own to pop, so the host says where that view is.
 class UnlockFolderScreen extends StatefulWidget {
-  const new({super.key, required this.folderPath, required this.onUnlocked});
+  const new({
+    super.key,
+    required this.folderPath,
+    required this.onUnlocked,
+    required this.onCancel,
+  });
 
   /// The folder, or a note inside the folder, the person tried to open.
   final String folderPath;
 
   /// Called with the locked folder that is now open.
   final ValueChanged<String> onUnlocked;
+
+  /// Called when the person chooses not to unlock; nothing changes.
+  final VoidCallback onCancel;
 
   @override
   State<UnlockFolderScreen> createState() => _UnlockFolderScreenState();
@@ -83,9 +92,7 @@ class _UnlockFolderScreenState extends State<UnlockFolderScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: _checking
-                        ? null
-                        : () => Navigator.of(context).maybePop(),
+                    onPressed: _checking ? null : widget.onCancel,
                     child: Text(t.common.cancel),
                   ),
                   const SizedBox(width: 8),

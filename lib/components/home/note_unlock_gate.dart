@@ -80,6 +80,7 @@ class _NoteUnlockGateState extends State<NoteUnlockGate> {
         body: UnlockFolderScreen(
           folderPath: widget.notePath!,
           onUnlocked: (_) => _checkLock(),
+          onCancel: () => Navigator.of(context).maybePop(),
         ),
       );
     }
