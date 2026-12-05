@@ -4,21 +4,24 @@
 /// "is this path inside that one?" and "which locked folder covers this path?"
 /// are the ones every gate asks, so they are answered in one place (HLD §6).
 abstract final class FolderLockPolicy {
-  /// [path] in the spelling the rest of the feature uses: forward slashes, one
-  /// leading slash, and no trailing slash except for the root.
+  /// The canonical form of [path]: forward slashes, one leading slash, no
+  /// trailing slash except for the root, and `.` / `..` segments resolved.
   ///
   /// Windows separators are accepted because a path can reach the app from the
-  /// platform; nothing else about the path is reinterpreted.
+  /// platform. Resolving dot segments means `/unlocked/../locked` is compared
+  /// as `/locked`, so a lock cannot be sidestepped by spelling the same
+  /// location with `..`.
   static String normalise(String path) {
-    var normalised = path.replaceAll('\\', '/');
-    while (normalised.contains('//')) {
-      normalised = normalised.replaceAll('//', '/');
+    final segments = <String>[];
+    for (final segment in path.replaceAll('\\', '/').split('/')) {
+      if (segment.isEmpty || segment == '.') continue;
+      if (segment == '..') {
+        if (segments.isNotEmpty) segments.removeLast();
+      } else {
+        segments.add(segment);
+      }
     }
-    if (!normalised.startsWith('/')) normalised = '/$normalised';
-    if (normalised.length > 1 && normalised.endsWith('/')) {
-      normalised = normalised.substring(0, normalised.length - 1);
-    }
-    return normalised;
+    return '/${segments.join('/')}';
   }
 
   /// Whether [path] is [ancestor] itself or lives beneath it.

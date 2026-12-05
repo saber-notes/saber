@@ -26,6 +26,19 @@ void main() {
     test('keeps the root', () {
       expect(FolderLockPolicy.normalise('/'), '/');
     });
+
+    test('resolves `.` segments', () {
+      expect(FolderLockPolicy.normalise('/A/./B'), '/A/B');
+    });
+
+    test('resolves `..` segments', () {
+      expect(FolderLockPolicy.normalise('/A/../B'), '/B');
+    });
+
+    test('`..` cannot climb above the root', () {
+      expect(FolderLockPolicy.normalise('/../A'), '/A');
+      expect(FolderLockPolicy.normalise('/..'), '/');
+    });
   });
 
   group('FolderLockPolicy.isInside', () {
@@ -53,6 +66,13 @@ void main() {
 
     test('normalises both sides', () {
       expect(FolderLockPolicy.isInside(r'\A', '/A/B/'), isTrue);
+    });
+
+    test('a `..` path cannot bypass the lock', () {
+      expect(
+        FolderLockPolicy.isInside('/locked', '/unlocked/../locked/note'),
+        isTrue,
+      );
     });
   });
 
