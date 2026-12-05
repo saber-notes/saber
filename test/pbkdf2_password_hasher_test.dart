@@ -24,17 +24,14 @@ void main() {
             'c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a',
       };
 
-      for (final MapEntry(key: iterations, value: expected) in vectors.entries) {
+      for (final MapEntry(key: iterations, value: expected)
+          in vectors.entries) {
         final actual = hasher.derive(
           'password',
           salt: salt,
           iterations: iterations,
         );
-        expect(
-          _toHex(actual),
-          expected,
-          reason: '$iterations iteration(s)',
-        );
+        expect(_toHex(actual), expected, reason: '$iterations iteration(s)');
       }
     });
 
@@ -184,19 +181,11 @@ void main() {
     });
 
     test('counts every character, including emoji and spaces', () {
-      const passwords = [
-        '🔒 lock',
-        '🔒  lock',
-        '🔒lock',
-        'a b',
-        'ab',
-      ];
+      const passwords = ['🔒 lock', '🔒  lock', '🔒lock', 'a b', 'ab'];
 
       final hashes = {
         for (final password in passwords)
-          password: _toHex(
-            hasher.derive(password, salt: salt, iterations: 1),
-          ),
+          password: _toHex(hasher.derive(password, salt: salt, iterations: 1)),
       };
 
       expect(hashes.values.toSet(), hasLength(passwords.length));
@@ -324,8 +313,7 @@ void main() {
 }
 
 /// Encodes [password] as UTF-8, matching [Pbkdf2PasswordHasher].
-Uint8List _bytes(String password) =>
-    Uint8List.fromList(utf8.encode(password));
+Uint8List _bytes(String password) => Uint8List.fromList(utf8.encode(password));
 
 Uint8List _bytesFromHex(String hex) => Uint8List.fromList([
   for (var i = 0; i < hex.length; i += 2)
