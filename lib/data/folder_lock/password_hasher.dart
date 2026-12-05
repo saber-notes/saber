@@ -15,8 +15,11 @@ abstract interface class PasswordHasher {
   /// Returns a fresh random salt.
   Uint8List createSalt();
 
-  /// Derives [hashLength] bytes from [password] and [salt], repeating the
-  /// underlying function [iterations] times.
+  /// Derives the hasher's fixed-length digest from [password] and [salt],
+  /// repeating the underlying function [iterations] times.
+  ///
+  /// The output length is fixed by the implementation, so a lock record can
+  /// only be checked by an implementation that produces the same length.
   ///
   /// The salt and iteration count are stored beside the result so that old
   /// records keep working when the default cost is raised.

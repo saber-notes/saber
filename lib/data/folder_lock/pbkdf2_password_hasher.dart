@@ -20,6 +20,13 @@ class Pbkdf2PasswordHasher implements PasswordHasher {
   /// the only knob that decides how long a check takes.
   static const defaultIterations = 100000;
 
+  /// The highest cost a stored record may request.
+  ///
+  /// Ten times [defaultIterations], so a tampered record cannot make a
+  /// password check run for an unbounded number of rounds, while future
+  /// increases of the default still fit.
+  static const maxIterations = 1000000;
+
   /// Length of a generated salt, in bytes.
   static const saltLength = 16;
 
@@ -54,8 +61,12 @@ class Pbkdf2PasswordHasher implements PasswordHasher {
     required Uint8List salt,
     required int iterations,
   }) {
-    if (iterations < 1) {
-      throw ArgumentError.value(iterations, 'iterations', 'must be at least 1');
+    if (iterations < 1 || iterations > maxIterations) {
+      throw ArgumentError.value(
+        iterations,
+        'iterations',
+        'must be between 1 and $maxIterations',
+      );
     }
     final derivator = PBKDF2KeyDerivator(HMac(SHA256Digest(), _hmacBlockLength))
       ..init(Pbkdf2Parameters(salt, iterations, hashLength));
