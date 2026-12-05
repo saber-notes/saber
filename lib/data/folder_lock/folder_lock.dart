@@ -19,9 +19,9 @@ final class FolderLock {
   /// Copies [salt] and [hash] so the record is immutable once built, and
   /// therefore safe to use as a map key or set element.
   ///
-  /// Rejects an empty [salt] or a non-positive [iterations], the same values
-  /// [read] reports as corrupt, so a record that can be built can always be
-  /// read back.
+  /// Rejects an empty [salt], a non-positive [iterations], or an unsupported
+  /// [version] — the same values [read] reports as corrupt — so a record that
+  /// can be built can always be read back.
   new({
     required Uint8List salt,
     required this.iterations,
@@ -29,6 +29,9 @@ final class FolderLock {
     this.version = currentVersion,
   }) : _salt = Uint8List.fromList(salt),
        _hash = Uint8List.fromList(hash) {
+    if (version != currentVersion) {
+      throw ArgumentError.value(version, 'version', 'must be $currentVersion');
+    }
     if (salt.isEmpty) {
       throw ArgumentError.value(salt, 'salt', 'must not be empty');
     }

@@ -85,6 +85,14 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('refuses to build a record for an unsupported version', () {
+      expect(
+        () =>
+            FolderLock(salt: salt, iterations: 100000, hash: hash, version: 2),
+        throwsArgumentError,
+      );
+    });
   });
 
   group('a corrupt record is reported, never thrown (NFR-8)', () {
