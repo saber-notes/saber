@@ -71,6 +71,20 @@ void main() {
       expect(built.salt, orderedEquals(salt));
       expect(built.hash, orderedEquals(hash));
     });
+
+    test('refuses to build a record with an empty salt', () {
+      expect(
+        () => FolderLock(salt: Uint8List(0), iterations: 100000, hash: hash),
+        throwsArgumentError,
+      );
+    });
+
+    test('refuses to build a record with a non-positive cost', () {
+      expect(
+        () => FolderLock(salt: salt, iterations: 0, hash: hash),
+        throwsArgumentError,
+      );
+    });
   });
 
   group('a corrupt record is reported, never thrown (NFR-8)', () {

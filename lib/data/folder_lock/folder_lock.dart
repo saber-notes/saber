@@ -18,13 +18,24 @@ final class FolderLock {
 
   /// Copies [salt] and [hash] so the record is immutable once built, and
   /// therefore safe to use as a map key or set element.
+  ///
+  /// Rejects an empty [salt] or a non-positive [iterations], the same values
+  /// [read] reports as corrupt, so a record that can be built can always be
+  /// read back.
   new({
     required Uint8List salt,
     required this.iterations,
     required Uint8List hash,
     this.version = currentVersion,
   }) : _salt = Uint8List.fromList(salt),
-       _hash = Uint8List.fromList(hash);
+       _hash = Uint8List.fromList(hash) {
+    if (salt.isEmpty) {
+      throw ArgumentError.value(salt, 'salt', 'must not be empty');
+    }
+    if (iterations < 1) {
+      throw ArgumentError.value(iterations, 'iterations', 'must be at least 1');
+    }
+  }
 
   /// The random salt, as a copy. Mutating the returned list does not change
   /// the record.
