@@ -55,6 +55,22 @@ void main() {
       expect(copy, lock);
       expect(copy.hashCode, lock.hashCode);
     });
+
+    test('copies bytes in and out, so the record cannot be mutated', () {
+      final saltIn = Uint8List.fromList(salt);
+      final hashIn = Uint8List.fromList(hash);
+      final built = FolderLock(salt: saltIn, iterations: 100000, hash: hashIn);
+
+      saltIn[0] ^= 0xff;
+      hashIn[0] ^= 0xff;
+      expect(built.salt, orderedEquals(salt));
+      expect(built.hash, orderedEquals(hash));
+
+      built.salt[0] ^= 0xff;
+      built.hash[0] ^= 0xff;
+      expect(built.salt, orderedEquals(salt));
+      expect(built.hash, orderedEquals(hash));
+    });
   });
 
   group('a corrupt record is reported, never thrown (NFR-8)', () {
@@ -70,6 +86,8 @@ void main() {
       'a missing salt': '{"v":1,"iterations":1,"hash":""}',
       'a salt that is not base64':
           '{"v":1,"salt":"!!","iterations":1,"hash":""}',
+      'a salt with no bytes':
+          '{"v":1,"salt":"","iterations":1,"hash":"c2FsdA=="}',
       'a missing iteration count': '{"v":1,"salt":"c2FsdA==","hash":""}',
       'an iteration count below one':
           '{"v":1,"salt":"c2FsdA==","iterations":0,"hash":""}',

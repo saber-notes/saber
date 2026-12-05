@@ -12,16 +12,26 @@ final class FolderLock {
   static const currentVersion = 1;
 
   final int version;
-  final Uint8List salt;
   final int iterations;
-  final Uint8List hash;
+  final Uint8List _salt;
+  final Uint8List _hash;
 
+  /// Copies [salt] and [hash] so the record is immutable once built, and
+  /// therefore safe to use as a map key or set element.
   new({
-    required this.salt,
+    required Uint8List salt,
     required this.iterations,
-    required this.hash,
+    required Uint8List hash,
     this.version = currentVersion,
-  });
+  }) : _salt = Uint8List.fromList(salt),
+       _hash = Uint8List.fromList(hash);
+
+  /// The random salt, as a copy. Mutating the returned list does not change
+  /// the record.
+  Uint8List get salt => Uint8List.fromList(_salt);
+
+  /// The derived hash, as a copy.
+  Uint8List get hash => Uint8List.fromList(_hash);
 
   /// The record as it is stored on disk.
   String encode() => jsonEncode(toJson());
@@ -57,7 +67,9 @@ final class FolderLock {
     }
 
     final salt = _decodeBytes(json['salt']);
-    if (salt == null) return const FolderLockCorrupt('invalid salt');
+    if (salt == null || salt.isEmpty) {
+      return const FolderLockCorrupt('invalid salt');
+    }
 
     final iterations = json['iterations'];
     if (iterations is! int || iterations < 1) {
