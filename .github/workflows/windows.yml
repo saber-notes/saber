@@ -60,6 +60,36 @@ jobs:
         shell: bash
         run: flutter build windows
 
+      # Native assets (super_native_extensions_native.dll, pdfrx_pdfium_gate.dll,
+      # ...) are built by build hooks and installed into the bundle by
+      # windows/CMakeLists.txt. Missing them only shows up at runtime as
+      # "Failed to load dynamic library ... error code 126" (#1838), so check
+      # that everything the manifest promises actually made it into the bundle.
+      - name: Verify native assets
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+
+          bundle = os.path.join('build', 'windows', 'x64', 'runner', 'Release')
+          manifest = os.path.join(bundle, 'data', 'flutter_assets', 'NativeAssetsManifest.json')
+          assets = json.load(open(manifest, encoding='utf-8'))['native-assets']['windows_x64']
+
+          missing = sorted(
+              target for kind, target in assets.values()
+              if kind == 'absolute' and not os.path.isfile(os.path.join(bundle, target))
+          )
+          if missing:
+              print('Native assets listed in the manifest but missing from the bundle:')
+              for target in missing:
+                  print(f'  - {target}')
+              sys.exit(1)
+
+          print(f'All {len(assets)} native assets are present in the bundle.')
+          PY
+
       - name: Download Visual C++ Redistributable
         shell: bash
         run: curl -L -o installers/vc_redist.x64.exe https://aka.ms/vs/17/release/vc_redist.x64.exe
