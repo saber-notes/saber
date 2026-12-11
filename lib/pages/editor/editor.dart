@@ -30,6 +30,7 @@ import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
+import 'package:saber/components/toolbar/selection_bar.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
@@ -1180,6 +1181,106 @@ class EditorState extends State<Editor> {
     }
   }
 
+  void handleSetColor(Color color) {
+    if (currentTool is Select) {
+      final select = currentTool as Select;
+      // Nothing to recolor (e.g. an image-only selection): avoid touching
+      // recent colors for a no-op. Selections are single-page (see onDrawEnd).
+      if (!select.doneSelecting || select.selectResult.strokes.isEmpty) return;
+    }
+    setState(() {
+      updateColorBar(color);
+
+      if (currentTool is Highlighter) {
+        (currentTool as Highlighter).color = color.withAlpha(Highlighter.alpha);
+      } else if (currentTool is Pen) {
+        (currentTool as Pen).color = color;
+      } else if (currentTool is Select) {
+        // Changes color of selected strokes
+        final select = currentTool as Select;
+        final strokes = select.selectResult.strokes;
+
+        final colorChanges = <Stroke, Change<Color>>{};
+        for (final stroke in strokes) {
+          colorChanges[stroke] = Change(previous: stroke.color, current: color);
+          stroke.color = color;
+        }
+
+        history.recordChange(
+          HistoricColorChange(
+            pageIndex: strokes.first.pageIndex,
+            colorChanges: colorChanges,
+          ),
+        );
+        autosaveAfterDelay();
+      }
+    });
+  }
+
+  void duplicateSelection() {
+    if (currentTool is! Select) return;
+    final select = currentTool as Select;
+    if (!select.doneSelecting) return;
+
+    setState(() {
+      final page = coreInfo.pages[select.selectResult.pageIndex];
+      final strokes = select.selectResult.strokes;
+      final images = select.selectResult.images;
+
+      const duplicationFeedbackOffset = Offset(25, -25);
+
+      final duplicatedStrokes = strokes.map((stroke) {
+        return stroke.copy()..shift(duplicationFeedbackOffset);
+      }).toList();
+
+      final duplicatedImages = images.map((image) {
+        return image.copy()
+          ..id = coreInfo.nextImageId++
+          ..dstRect = image.dstRect.shift(duplicationFeedbackOffset);
+      }).toList();
+
+      page.strokes.addAll(duplicatedStrokes);
+      page.images.addAll(duplicatedImages);
+
+      select.selectResult = select.selectResult.copyWith(
+        strokes: duplicatedStrokes,
+        images: duplicatedImages,
+        path: select.selectResult.path.shift(duplicationFeedbackOffset),
+      );
+
+      history.recordChange(
+        HistoricAdd(strokes: duplicatedStrokes, images: duplicatedImages),
+      );
+      autosaveAfterDelay();
+    });
+  }
+
+  void deleteSelection() {
+    if (currentTool is! Select) return;
+    final select = currentTool as Select;
+    if (!select.doneSelecting) {
+      return;
+    }
+
+    setState(() {
+      final page = coreInfo.pages[select.selectResult.pageIndex];
+      final strokes = select.selectResult.strokes;
+      final images = select.selectResult.images;
+
+      for (final stroke in strokes) {
+        page.strokes.remove(stroke);
+      }
+      for (final image in images) {
+        page.images.remove(image);
+      }
+
+      select.unselect();
+
+      history.recordChange(HistoricDelete(strokes: strokes, images: images));
+      autosaveAfterDelay();
+    });
+  }
+
   /// Prompts the user to pick photos from their device.
   /// Returns the number of photos picked.
   ///
@@ -1625,107 +1726,7 @@ class EditorState extends State<Editor> {
             if (mounted) setState(() {});
           },
           currentTool: currentTool,
-          duplicateSelection: () {
-            final select = currentTool as Select;
-            if (!select.doneSelecting) return;
-
-            setState(() {
-              final page = coreInfo.pages[select.selectResult.pageIndex];
-              final strokes = select.selectResult.strokes;
-              final images = select.selectResult.images;
-
-              const duplicationFeedbackOffset = Offset(25, -25);
-
-              final duplicatedStrokes = strokes.map((stroke) {
-                return stroke.copy()..shift(duplicationFeedbackOffset);
-              }).toList();
-
-              final duplicatedImages = images.map((image) {
-                return image.copy()
-                  ..id = coreInfo.nextImageId++
-                  ..dstRect.shift(duplicationFeedbackOffset);
-              }).toList();
-
-              page.strokes.addAll(duplicatedStrokes);
-              page.images.addAll(duplicatedImages);
-
-              select.selectResult = select.selectResult.copyWith(
-                strokes: duplicatedStrokes,
-                images: duplicatedImages,
-                path: select.selectResult.path.shift(duplicationFeedbackOffset),
-              );
-
-              history.recordChange(
-                HistoricAdd(
-                  strokes: duplicatedStrokes,
-                  images: duplicatedImages,
-                ),
-              );
-              autosaveAfterDelay();
-            });
-          },
-          deleteSelection: () {
-            final select = currentTool as Select;
-            if (!select.doneSelecting) {
-              return;
-            }
-
-            setState(() {
-              final page = coreInfo.pages[select.selectResult.pageIndex];
-              final strokes = select.selectResult.strokes;
-              final images = select.selectResult.images;
-
-              for (final stroke in strokes) {
-                page.strokes.remove(stroke);
-              }
-              for (final image in images) {
-                page.images.remove(image);
-              }
-
-              select.unselect();
-
-              history.recordChange(
-                HistoricDelete(strokes: strokes, images: images),
-              );
-              autosaveAfterDelay();
-            });
-          },
-          setColor: (color) {
-            setState(() {
-              updateColorBar(color);
-
-              if (currentTool is Highlighter) {
-                (currentTool as Highlighter).color = color.withAlpha(
-                  Highlighter.alpha,
-                );
-              } else if (currentTool is Pen) {
-                (currentTool as Pen).color = color;
-              } else if (currentTool is Select) {
-                // Changes color of selected strokes
-                final select = currentTool as Select;
-                if (select.doneSelecting) {
-                  final strokes = select.selectResult.strokes;
-
-                  final colorChanges = <Stroke, Change<Color>>{};
-                  for (final stroke in strokes) {
-                    colorChanges[stroke] = Change(
-                      previous: stroke.color,
-                      current: color,
-                    );
-                    stroke.color = color;
-                  }
-
-                  history.recordChange(
-                    HistoricColorChange(
-                      pageIndex: strokes.first.pageIndex,
-                      colorChanges: colorChanges,
-                    ),
-                  );
-                  autosaveAfterDelay();
-                }
-              }
-            });
-          },
+          setColor: handleSetColor,
           quillFocus: quillFocus,
           textEditing: currentTool == Tool.textEditing,
           toggleTextEditing: () => setState(() {
@@ -1761,6 +1762,41 @@ class EditorState extends State<Editor> {
       ),
     );
 
+    // Floating selection actions overlay the canvas instead of living in the
+    // toolbar, so showing/hiding them never resizes the canvas viewport
+    // (saber-notes/saber#1857). The bar floats at the top of the canvas and
+    // blocks canvas content instead of pushing it.
+    final select = currentTool is Select ? currentTool as Select : null;
+    final bool showSelectionOverlay =
+        !coreInfo.readOnly &&
+        select != null &&
+        select.doneSelecting &&
+        !select.selectResult.isEmpty;
+    final Color? selectionColor = select?.getDominantStrokeColor();
+    final bool selectionOverlayInvert =
+        stows.editorAutoInvert.value && Theme.brightnessOf(context) == .dark;
+
+    final Widget canvasWithSelectionOverlay = Stack(
+      children: [
+        canvas,
+        if (showSelectionOverlay)
+          Positioned(
+            top: 8,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: SelectionBar(
+                duplicateSelection: duplicateSelection,
+                deleteSelection: deleteSelection,
+                setColor: handleSetColor,
+                currentColor: selectionColor,
+                invert: selectionOverlayInvert,
+              ),
+            ),
+          ),
+      ],
+    );
+
     final Widget body;
     if (isToolbarVertical) {
       final editorToolbarAlignment = stows.editorToolbarAlignment.value;
@@ -1775,7 +1811,7 @@ class EditorState extends State<Editor> {
                   child: SafeArea(
                     left: editorToolbarAlignment != .left,
                     right: editorToolbarAlignment != .right,
-                    child: canvas,
+                    child: canvasWithSelectionOverlay,
                   ),
                 ),
                 readonlyBanner,
@@ -1793,7 +1829,7 @@ class EditorState extends State<Editor> {
             child: SafeArea(
               top: editorToolbarAlignment != .up,
               bottom: editorToolbarAlignment != .down,
-              child: canvas,
+              child: canvasWithSelectionOverlay,
             ),
           ),
           toolbar,
