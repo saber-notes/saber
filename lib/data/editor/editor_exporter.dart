@@ -90,6 +90,14 @@ abstract class EditorExporter {
   }) async {
     final bool exportAll = pageIndexes == null;
     final int originalPageCount = coreInfo.pages.length;
+    // Decided from the ORIGINAL last page so the trim never depends on
+    // the requested order (e.g. "3,1,2" must not drop an explicitly
+    // selected non-trailing page).
+    final bool originalLastIsEmpty =
+        coreInfo.pages.isNotEmpty && coreInfo.pages.last.isEmpty;
+    final originalLastPage = coreInfo.pages.isNotEmpty
+        ? coreInfo.pages.last
+        : null;
     bool isFullRangeExport = exportAll;
     if (!exportAll) {
       // Export only the requested pages (1-based UI, 0-based here),
@@ -110,12 +118,14 @@ abstract class EditorExporter {
       // original count implies the full set {0..N-1}.
       if (seen.length == originalPageCount) isFullRangeExport = true;
     }
-    if (isFullRangeExport &&
-        coreInfo.pages.isNotEmpty &&
-        coreInfo.pages.last.isEmpty) {
-      // don't export the empty last page
+    if (isFullRangeExport && originalLastIsEmpty && originalLastPage != null) {
+      // don't export the empty last page (matched by identity, so a
+      // reordered full-range selection drops the right page even if
+      // EditorPage ever gains value equality)
       coreInfo = coreInfo.copyWith(
-        pages: coreInfo.pages.toList()..removeLast(),
+        pages: coreInfo.pages
+            .where((page) => !identical(page, originalLastPage))
+            .toList(),
       );
     }
 
