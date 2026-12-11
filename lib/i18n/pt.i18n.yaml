@@ -69,6 +69,12 @@ home:
     deleteName: Apagar $f
     delete: Apagar
     alsoDeleteContents: Apagar também todas as notas dentro desta pasta
+  sort:
+    sortBy: Classificar por
+    nameAToZ: Nome (A-Z)
+    nameZToA: Nome (Z-A)
+  layout:
+    simpleGrid: Grid simples
 sentry:
   consent:
     title: Ajudar a melhorar Saber?
@@ -117,6 +123,7 @@ settings:
     autoStraightenLines: Auto alinhamento de linhas
     customDataDir(OUTDATED): Pasta Saber personalizada
     sentry(OUTDATED): Relatório de erro
+    customDataDir: Pasta Saber customizada
   prefDescriptions:
     hyperlegibleFont: Atkinson Hyperlegible aumenta a legibilidade para leitores com baixa visão
     allowInsecureConnections: (Não recomendado) Permitir que o Saber conecte a servidores com certificados autoassinados/não-confiáveis
@@ -140,6 +147,7 @@ settings:
     autosave(OUTDATED): Salvar automaticamente após um breve atraso, ou nunca
     shapeRecognitionDelay(OUTDATED): Com que frequência atualizar a prévia da forma?
     autoStraightenLines(OUTDATED): Endireita linhas longas sem precisar usar a caneta de forma
+    autosave: Salvamento Automático após um tempo, ou nunca
   themeModes:
     system: Sistema
     light: Claro
@@ -148,6 +156,7 @@ settings:
     auto: Automático
     phone: Telemóvel
     tablet(OUTDATED): Tablet
+    tablet: Tablet
   accentColorPicker:
     pickAColor: Selecionar uma cor
   systemLanguage: Idioma do sistema
@@ -165,16 +174,25 @@ settings:
     mustBeEmpty(OUTDATED): A pasta selecionada deve estar vazia
     mustBeDoneSyncing(OUTDATED): Certifique-se de que a sincronização esteja completa antes de mudar a pasta
     unsupported(OUTDATED): Este recurso é atualmente apenas para desenvolvedores. O uso dele provavelmente resultará em perda de dados.
+    cancel: Cancelar
+    select: Selecionar
+    mustBeEmpty: A pasta selecionada deve ser vazia
+    unsupported: Essa função é atualmente disponível apenas para desenvolvedores. Usar isso poderá resulta em perda de dados.
   resyncEverything(OUTDATED): Sincronizar tudo
   openDataDir(OUTDATED): Abrir pasta Saber
   autosaveDisabled(OUTDATED): Nunca
   shapeRecognitionDisabled(OUTDATED): Nunca
+  openDataDir: Abrir pasta do Saber
 logs:
   logs(OUTDATED): Registros
   viewLogs(OUTDATED): Ver logs
   debuggingInfo(OUTDATED): Os logs contêm informações úteis para depuração e desenvolvimento
   noLogs(OUTDATED): Nenhum log aqui!
   useTheApp(OUTDATED): Os logs aparecerão aqui enquanto você usa o aplicativo
+  logs: Registros
+  viewLogs: Visualizar registros
+  debuggingInfo: Os registros contem informações para úteis para depuração e desenvolvimento
+  noLogs: Sem registros!
 login:
   title: Login
   form:
@@ -186,17 +204,23 @@ login:
     loggedIn: Logado com o Nextcloud
     hi(OUTDATED): Olá, $u!
     almostDone(OUTDATED): Quase pronto para sincronizar, toque para finalizar o login
+    hi: Olá, $u!
   ncLoginStep:
     loginFlow:
       pleaseAuthorize(OUTDATED): Por favor, autorize o Saber a acessar sua conta Nextcloud
       followPrompts(OUTDATED): Por favor, siga as instruções na interface do Nextcloud
       browserDidntOpen(OUTDATED): A página de login não abriu? Clique aqui
+      pleaseAuthorize: Por favor autorize o Saber para acessar sua conta Nextcloud
+      browserDidntOpen: A página de login não abriu? Clicar aqui
     whereToStoreData(OUTDATED): "Escolha onde você deseja armazenar seus dados:"
     saberNcServer(OUTDATED): Servidor Nextcloud do Saber
     otherNcServer(OUTDATED): Outro servidor Nextcloud
     serverUrl(OUTDATED): URL do servidor
     loginWithSaber(OUTDATED): Entrar com Saber
     loginWithNextcloud(OUTDATED): Fazer login com o Nextcloud
+    otherNcServer: Outro servidor Nextcloud
+    serverUrl: URL do Servidor
+    loginWithNextcloud: Login com Nextcloud
   encLoginStep:
     encFaq(OUTDATED):
     - q(OUTDATED): O que é uma senha de criptografia? Por que usar duas senhas?
@@ -216,7 +240,11 @@ login:
     encFaqTitle(OUTDATED): Perguntas frequentes
     wrongEncPassword(OUTDATED): Falha na descriptografia com a senha fornecida. Por favor, tente inseri-la novamente.
     connectionFailed(OUTDATED): Algo deu errado ao conectar ao servidor. Por favor, tente novamente mais tarde.
+    enterEncPassword: 'Para proteger seus dados, por favor insira seu senha para criptografar:'
+    newToSaber: Novo no Saber? Insira um senha para criptografar seus dados.
+    encFaqTitle: Perguntas Frequentes
   notYou(rich,OUTDATED): Não você? ${undoLogin(Escolher outra conta)}.
+  notYou(rich): Não é você? ${undoLogin(Escolher outra conta)}.
 profile:
   title: O meu perfil
   logout: Sair
