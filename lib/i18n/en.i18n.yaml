@@ -279,6 +279,9 @@ editor:
     redo: Redo
     export: Export (Ctrl Shift S)
     exportAs: "Export as:"
+    exportPagesTitle: Export pages
+    pageRangeLabel(total): "Pages (total $total). E.g. 1, 3-5"
+    invalidPageRange(range): 'Invalid page range: "$range"'
     fullscreen: Toggle fullscreen (F11)
   pens:
     fountainPen: Fountain pen

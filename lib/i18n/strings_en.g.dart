@@ -1086,6 +1086,15 @@ class Translations$editor$toolbar$en {
 	/// en: 'Export as:'
 	String get exportAs => 'Export as:';
 
+	/// en: 'Export pages'
+	String get exportPagesTitle => 'Export pages';
+
+	/// en: 'Pages (total $total). E.g. 1, 3-5'
+	String pageRangeLabel({required Object total}) => 'Pages (total ${total}). E.g. 1, 3-5';
+
+	/// en: 'Invalid page range: "$range"'
+	String invalidPageRange({required Object range}) => 'Invalid page range: "${range}"';
+
 	/// en: 'Toggle fullscreen (F11)'
 	String get fullscreen => 'Toggle fullscreen (F11)';
 }

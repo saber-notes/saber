@@ -1420,7 +1420,75 @@ class EditorState extends State<Editor> {
   }
 
   Future exportAsPdf(BuildContext context) async {
-    final pdf = await EditorExporter.generatePdf(coreInfo, context);
+    final pageCount = coreInfo.pages.length;
+
+    // See saber-notes/saber#1852. `null` means all pages.
+    List<int>? pageIndexes;
+    if (pageCount > 1) {
+      final initialRange = '1-$pageCount';
+      final rangeController = TextEditingController(text: initialRange);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AdaptiveAlertDialog(
+          title: Text(t.editor.toolbar.exportPagesTitle),
+          content: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(t.editor.toolbar.pageRangeLabel(total: pageCount)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: rangeController,
+                autofocus: true,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(hintText: initialRange),
+                onSubmitted: (_) => Navigator.of(dialogContext).pop(true),
+              ),
+            ],
+          ),
+          actions: [
+            CupertinoDialogAction(
+              child: Text(
+                MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              child: Text(t.editor.toolbar.export),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+            ),
+          ],
+        ),
+      );
+      final rangeText = rangeController.text;
+      rangeController.dispose();
+      if (confirmed != true) return;
+      if (!context.mounted) return;
+
+      if (rangeText.trim().isNotEmpty) {
+        pageIndexes = EditorExporter.parsePageRange(rangeText, pageCount);
+        // `null` (empty/"all") means export all pages; only an empty list
+        // means nothing valid was entered.
+        if (pageIndexes != null && pageIndexes.isEmpty) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                t.editor.toolbar.invalidPageRange(range: rangeText),
+              ),
+            ),
+          );
+          return;
+        }
+      }
+    }
+
+    final pdf = await EditorExporter.generatePdf(
+      coreInfo,
+      context,
+      pageIndexes: pageIndexes,
+    );
     final bytes = await pdf.save();
     if (!context.mounted) return;
     await FileManager.exportFile(

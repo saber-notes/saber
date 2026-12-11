@@ -29,11 +29,80 @@ abstract class EditorExporter {
     return stroke.toolId == .highlighter || stroke.toolId == .pencil;
   }
 
+  /// Parses a 1-based page range like "1, 3-5, 8" into 0-based page indexes.
+  ///
+  /// Returns `null` when [input] is empty or "all", meaning all [pageCount]
+  /// pages should be exported. Otherwise returns the requested indexes with
+  /// duplicates removed (order preserved); out-of-range pages and malformed
+  /// tokens are ignored. Returns an empty list when nothing valid was found.
+  ///
+  /// See saber-notes/saber#1852.
+  static List<int>? parsePageRange(String input, int pageCount) {
+    final trimmed = input.trim();
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'all') return null;
+
+    // Allow spaces around hyphens ("1 - 3") without changing tokenization.
+    final normalized = trimmed.replaceAll(RegExp(r'\s*-\s*'), '-');
+
+    final indexes = <int>[];
+    final seen = <int>{};
+    for (final token in normalized.split(RegExp(r'[,;\s]+'))) {
+      if (token.isEmpty) continue;
+      if (token.contains('-')) {
+        final parts = token.split('-');
+        if (parts.length != 2) continue;
+        final start = int.tryParse(parts[0].trim());
+        final end = int.tryParse(parts[1].trim());
+        if (start == null || end == null) continue;
+        // Clamp before looping so huge ranges can't hang the UI thread.
+        var from = start < end ? start : end;
+        var to = start < end ? end : start;
+        if (from < 1) from = 1;
+        if (to > pageCount) to = pageCount;
+        for (var p = from; p <= to; p++) {
+          if (seen.add(p - 1)) indexes.add(p - 1);
+        }
+      } else {
+        final p = int.tryParse(token.trim());
+        if (p == null) continue;
+        if (p >= 1 && p <= pageCount && seen.add(p - 1)) {
+          indexes.add(p - 1);
+        }
+      }
+    }
+    return indexes;
+  }
+
+  /// Exports [coreInfo] as a PDF document.
+  ///
+  /// When [pageIndexes] is provided, only those 0-based pages are exported,
+  /// in the given order (duplicates and out-of-range indexes are ignored).
+  /// Otherwise all pages are exported.
+  ///
+  /// Callers must ensure a non-empty page selection: exporting zero pages
+  /// yields an invalid empty document.
+  ///
+  /// See saber-notes/saber#1852.
   static Future<pw.Document> generatePdf(
     EditorCoreInfo coreInfo,
-    BuildContext context,
-  ) async {
-    if (coreInfo.pages.isNotEmpty && coreInfo.pages.last.isEmpty) {
+    BuildContext context, {
+    List<int>? pageIndexes,
+  }) async {
+    final bool exportAll = pageIndexes == null;
+    if (!exportAll) {
+      // Export only the requested pages (1-based UI, 0-based here),
+      // preserving the requested order and dropping duplicates.
+      // See saber-notes/saber#1852.
+      final seen = <int>{};
+      coreInfo = coreInfo.copyWith(
+        pages: [
+          for (final i in pageIndexes)
+            if (i >= 0 && i < coreInfo.pages.length && seen.add(i))
+              coreInfo.pages[i],
+        ],
+      );
+    }
+    if (exportAll && coreInfo.pages.isNotEmpty && coreInfo.pages.last.isEmpty) {
       // don't export the empty last page
       coreInfo = coreInfo.copyWith(
         pages: coreInfo.pages.toList()..removeLast(),
