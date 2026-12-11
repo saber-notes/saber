@@ -89,6 +89,8 @@ abstract class EditorExporter {
     List<int>? pageIndexes,
   }) async {
     final bool exportAll = pageIndexes == null;
+    final int originalPageCount = coreInfo.pages.length;
+    bool isFullRangeExport = exportAll;
     if (!exportAll) {
       // Export only the requested pages (1-based UI, 0-based here),
       // preserving the requested order and dropping duplicates.
@@ -101,8 +103,16 @@ abstract class EditorExporter {
               coreInfo.pages[i],
         ],
       );
+      // An explicit range covering every page (e.g. the default "1-N"
+      // dialog value) is semantically a full export, so it gets the same
+      // trailing-empty-page trim as `exportAll` below.
+      // `seen` only holds in-range deduped indexes, so reaching the
+      // original count implies the full set {0..N-1}.
+      if (seen.length == originalPageCount) isFullRangeExport = true;
     }
-    if (exportAll && coreInfo.pages.isNotEmpty && coreInfo.pages.last.isEmpty) {
+    if (isFullRangeExport &&
+        coreInfo.pages.isNotEmpty &&
+        coreInfo.pages.last.isEmpty) {
       // don't export the empty last page
       coreInfo = coreInfo.copyWith(
         pages: coreInfo.pages.toList()..removeLast(),
@@ -187,12 +197,15 @@ abstract class EditorExporter {
                         strokeSize / 4,
                         strokeSize / 4,
                       );
-                    } else if (stroke.length == 1 || stroke.length == 2) {
+                    } else if (stroke.length == 1 ||
+                        (stroke.length == 2 &&
+                            stroke.lowQualityPath.getBounds().longestSide <=
+                                stroke.options.size)) {
                       // a dot (single-tap / very short stroke, see #1851)
                       shouldFillShape = true;
                       final bounds = stroke.lowQualityPath.getBounds();
                       final radius =
-                          max(bounds.size.width, stroke.options.size * 0.5) / 2;
+                          max(bounds.size.width, stroke.options.size) / 2;
                       pdfGraphics.drawEllipse(
                         bounds.center.dx,
                         pageSize.height - bounds.center.dy,

@@ -36,6 +36,8 @@ class SelectionBar extends StatelessWidget {
     // Keep the overlay compact: the 10 main presets.
     // Pastels remain available through the regular color bar.
     final presets = ColorBar.colorPresets.take(10).toList();
+    // Null for image-only selections (see Select.getDominantStrokeColor).
+    final selectedColor = currentColor;
 
     return Material(
       elevation: 4,
@@ -46,22 +48,38 @@ class SelectionBar extends StatelessWidget {
         child: Row(
           mainAxisSize: .min,
           children: [
-            for (final preset in presets)
-              _ColorDot(
-                color: preset.color,
-                invert: invert,
-                selected:
-                    currentColor?.withAlpha(255).toARGB32() ==
-                    preset.color.toARGB32(),
-                tooltip: preset.name,
-                onTap: () => setColor(preset.color),
+            // Color presets only apply to strokes; hide them for image-only
+            // selections where `currentColor` is null and taps are no-ops.
+            // The scroll view keeps the 10 dots from overflowing narrow
+            // phone canvases and clipping the action buttons.
+            if (selectedColor != null)
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: .horizontal,
+                  child: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      for (final preset in presets)
+                        _ColorDot(
+                          color: preset.color,
+                          invert: invert,
+                          selected:
+                              selectedColor.withAlpha(255).toARGB32() ==
+                              preset.color.toARGB32(),
+                          tooltip: preset.name,
+                          onTap: () => setColor(preset.color),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            Container(
-              width: 1,
-              height: 24,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              color: colorScheme.onSurface.withValues(alpha: 0.2),
-            ),
+            if (selectedColor != null)
+              Container(
+                width: 1,
+                height: 24,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                color: colorScheme.onSurface.withValues(alpha: 0.2),
+              ),
             IconButton(
               onPressed: duplicateSelection,
               style: TextButton.styleFrom(
