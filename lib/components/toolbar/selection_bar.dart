@@ -69,7 +69,10 @@ class SelectionBar extends StatelessWidget {
                 constraints: BoxConstraints(
                   maxWidth: max(
                     0.0,
-                    (MediaQuery.maybeSizeOf(context)?.width ?? 800) - 160,
+                    (maxWidth ??
+                            MediaQuery.maybeSizeOf(context)?.width ??
+                            800) -
+                        160,
                   ),
                 ),
                 child: SingleChildScrollView(

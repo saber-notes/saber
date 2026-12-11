@@ -26,10 +26,7 @@ void main() {
     });
 
     test('two points with travel below size are a dot', () {
-      expect(
-        _stroke([Offset.zero, const Offset(3, 4)], size: 10),
-        isDotIsTrue,
-      );
+      expect(_stroke([Offset.zero, const Offset(3, 4)], size: 10), isDotIsTrue);
     });
 
     test('two points with travel exactly size are a dot', () {

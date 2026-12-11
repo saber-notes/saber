@@ -1222,6 +1222,14 @@ class EditorState extends State<Editor> {
     final select = currentTool as Select;
     if (!select.doneSelecting) return;
     if (select.selectResult.isEmpty) return;
+    // The selected page may have been deleted via the page manager
+    // without resetting the selection: bail out instead of throwing
+    // RangeError or duplicating onto the wrong page.
+    if (select.selectResult.pageIndex < 0 ||
+        select.selectResult.pageIndex >= coreInfo.pages.length) {
+      select.unselect();
+      return;
+    }
 
     setState(() {
       final page = coreInfo.pages[select.selectResult.pageIndex];
@@ -1263,6 +1271,12 @@ class EditorState extends State<Editor> {
       return;
     }
     if (select.selectResult.isEmpty) return;
+    // See duplicateSelection: the page may be gone already.
+    if (select.selectResult.pageIndex < 0 ||
+        select.selectResult.pageIndex >= coreInfo.pages.length) {
+      select.unselect();
+      return;
+    }
 
     setState(() {
       final page = coreInfo.pages[select.selectResult.pageIndex];
