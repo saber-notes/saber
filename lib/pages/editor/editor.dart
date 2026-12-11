@@ -1221,6 +1221,7 @@ class EditorState extends State<Editor> {
     if (currentTool is! Select) return;
     final select = currentTool as Select;
     if (!select.doneSelecting) return;
+    if (select.selectResult.isEmpty) return;
 
     setState(() {
       final page = coreInfo.pages[select.selectResult.pageIndex];
@@ -1261,6 +1262,7 @@ class EditorState extends State<Editor> {
     if (!select.doneSelecting) {
       return;
     }
+    if (select.selectResult.isEmpty) return;
 
     setState(() {
       final page = coreInfo.pages[select.selectResult.pageIndex];
@@ -1784,13 +1786,19 @@ class EditorState extends State<Editor> {
             top: 8,
             left: 0,
             right: 0,
-            child: Center(
-              child: SelectionBar(
-                duplicateSelection: duplicateSelection,
-                deleteSelection: deleteSelection,
-                setColor: handleSetColor,
-                currentColor: selectionColor,
-                invert: selectionOverlayInvert,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Center(
+                child: SelectionBar(
+                  duplicateSelection: duplicateSelection,
+                  deleteSelection: deleteSelection,
+                  setColor: handleSetColor,
+                  currentColor: selectionColor,
+                  invert: selectionOverlayInvert,
+                  // Canvas width, not screen width: with a vertical
+                  // toolbar the canvas is narrower, so the bar caps
+                  // itself against the right bound.
+                  maxWidth: constraints.maxWidth,
+                ),
               ),
             ),
           ),

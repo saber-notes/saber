@@ -118,7 +118,10 @@ abstract class EditorExporter {
       // original count implies the full set {0..N-1}.
       if (seen.length == originalPageCount) isFullRangeExport = true;
     }
-    if (isFullRangeExport && originalLastIsEmpty && originalLastPage != null) {
+    if (isFullRangeExport &&
+        originalLastIsEmpty &&
+        originalLastPage != null &&
+        coreInfo.pages.length > 1) {
       // don't export the empty last page (matched by identity, so a
       // reordered full-range selection drops the right page even if
       // EditorPage ever gains value equality)

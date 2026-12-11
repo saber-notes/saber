@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
@@ -20,6 +22,11 @@ class SelectionBar extends StatelessWidget {
   final Color? currentColor;
   final bool invert;
 
+  /// Available width of the canvas the bar floats over. When null, falls
+  /// back to the screen width. The Editor overlay passes the canvas width
+  /// so the presets cap themselves correctly with a vertical toolbar.
+  final double? maxWidth;
+
   const new({
     super.key,
     required this.duplicateSelection,
@@ -27,6 +34,7 @@ class SelectionBar extends StatelessWidget {
     required this.setColor,
     required this.currentColor,
     this.invert = false,
+    this.maxWidth,
   });
 
   @override
@@ -59,8 +67,10 @@ class SelectionBar extends StatelessWidget {
                 // Reserve ~160px for buttons + divider + padding;
                 // presets scroll past that on narrow phones.
                 constraints: BoxConstraints(
-                  maxWidth:
-                      (MediaQuery.maybeSizeOf(context)?.width ?? 800) - 160,
+                  maxWidth: max(
+                    0.0,
+                    (MediaQuery.maybeSizeOf(context)?.width ?? 800) - 160,
+                  ),
                 ),
                 child: SingleChildScrollView(
                   scrollDirection: .horizontal,

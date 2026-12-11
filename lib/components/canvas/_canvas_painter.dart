@@ -189,8 +189,9 @@ class CanvasPainter extends CustomPainter {
     if (currentStroke!.isDot) {
       // a dot (single-tap / very short stroke, see #1851)
       // Shared radius with committed strokes and PDF export so a tap
-      // doesn't shrink/grow on pen-up.
-      final bounds = currentStroke!.highQualityPath.getBounds();
+      // doesn't shrink/grow on pen-up. Uses the low-quality path like
+      // the committed branches so classification and size agree.
+      final bounds = currentStroke!.lowQualityPath.getBounds();
       final radius = max(bounds.size.width, currentStroke!.options.size) / 2;
       canvas.drawCircle(bounds.center, radius, paint);
     } else {
