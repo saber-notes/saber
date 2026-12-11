@@ -689,6 +689,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Prefer greyscale colors'
 	String get preferGreyscale => 'Prefer greyscale colors';
 
+	/// en: 'Shade with the pencil'
+	String get shadeWithTilt => 'Shade with the pencil';
+
 	/// en: 'Maximum image size'
 	String get maxImageSize => 'Maximum image size';
 
@@ -748,6 +751,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'For e-ink displays'
 	String get preferGreyscale => 'For e-ink displays';
+
+	/// en: 'Tilt your stylus to make pencil strokes wider and lighter'
+	String get shadeWithTilt => 'Tilt your stylus to make pencil strokes wider and lighter';
 
 	/// en: 'Clears the whiteboard after you exit the app'
 	String get autoClearWhiteboardOnExit => 'Clears the whiteboard after you exit the app';

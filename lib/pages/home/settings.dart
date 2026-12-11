@@ -29,6 +29,7 @@ import 'package:saber/data/locales.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
+import 'package:saber/data/tools/pencil.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:stow/stow.dart';
@@ -352,6 +353,12 @@ class _SettingsPageState extends State<SettingsPage> {
                         : Icons.enhance_photo_translate;
                   },
                   pref: stows.preferGreyscale,
+                ),
+                SettingsSwitch(
+                  title: t.settings.prefLabels.shadeWithTilt,
+                  subtitle: t.settings.prefDescriptions.shadeWithTilt,
+                  icon: Pencil.pencilIcon,
+                  pref: stows.shadeWithTilt,
                 ),
                 SettingsSwitch(
                   title: t.settings.prefLabels.autoClearWhiteboardOnExit,

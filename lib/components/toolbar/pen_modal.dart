@@ -37,6 +37,17 @@ class _PenModalState<T extends Pen> extends State<PenModal<T>> {
       children: [
         SizePicker(axis: axis, pen: pen),
 
+        if (pen is Pencil)
+          ValueListenableBuilder(
+            valueListenable: stows.shadeWithTilt,
+            builder: (context, shadeWithTilt, _) => _PenSelector(
+              isSelected: shadeWithTilt,
+              onPressed: () => stows.shadeWithTilt.value = !shadeWithTilt,
+              tooltip: t.settings.prefLabels.shadeWithTilt,
+              icon: const Icon(Icons.gradient),
+            ),
+          ),
+
         if (pen is! Highlighter && pen is! Pencil) ...[
           _PenSelector(
             isSelected: Pen.currentPen.icon == Pen.fountainPenIcon,
