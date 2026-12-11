@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter_quill/flutter_quill.dart';
@@ -28,14 +29,106 @@ abstract class EditorExporter {
     return stroke.toolId == .highlighter || stroke.toolId == .pencil;
   }
 
+  /// Parses a 1-based page range like "1, 3-5, 8" into 0-based page indexes.
+  ///
+  /// Returns `null` when [input] is empty or "all", meaning all [pageCount]
+  /// pages should be exported. Otherwise returns the requested indexes with
+  /// duplicates removed (order preserved); out-of-range pages and malformed
+  /// tokens are ignored. Returns an empty list when nothing valid was found.
+  ///
+  /// See saber-notes/saber#1852.
+  static List<int>? parsePageRange(String input, int pageCount) {
+    final trimmed = input.trim();
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'all') return null;
+
+    // Allow spaces around hyphens ("1 - 3") without changing tokenization.
+    final normalized = trimmed.replaceAll(RegExp(r'\s*-\s*'), '-');
+
+    final indexes = <int>[];
+    final seen = <int>{};
+    for (final token in normalized.split(RegExp(r'[,;\s]+'))) {
+      if (token.isEmpty) continue;
+      if (token.contains('-')) {
+        final parts = token.split('-');
+        if (parts.length != 2) continue;
+        final start = int.tryParse(parts[0].trim());
+        final end = int.tryParse(parts[1].trim());
+        if (start == null || end == null) continue;
+        // Clamp before looping so huge ranges can't hang the UI thread.
+        var from = start < end ? start : end;
+        var to = start < end ? end : start;
+        if (from < 1) from = 1;
+        if (to > pageCount) to = pageCount;
+        for (var p = from; p <= to; p++) {
+          if (seen.add(p - 1)) indexes.add(p - 1);
+        }
+      } else {
+        final p = int.tryParse(token.trim());
+        if (p == null) continue;
+        if (p >= 1 && p <= pageCount && seen.add(p - 1)) {
+          indexes.add(p - 1);
+        }
+      }
+    }
+    return indexes;
+  }
+
+  /// Exports [coreInfo] as a PDF document.
+  ///
+  /// When [pageIndexes] is provided, only those 0-based pages are exported,
+  /// in the given order (duplicates and out-of-range indexes are ignored).
+  /// Otherwise all pages are exported.
+  ///
+  /// Callers must ensure a non-empty page selection: exporting zero pages
+  /// yields an invalid empty document.
+  ///
+  /// See saber-notes/saber#1852.
   static Future<pw.Document> generatePdf(
     EditorCoreInfo coreInfo,
-    BuildContext context,
-  ) async {
-    if (coreInfo.pages.isNotEmpty && coreInfo.pages.last.isEmpty) {
-      // don't export the empty last page
+    BuildContext context, {
+    List<int>? pageIndexes,
+  }) async {
+    final bool exportAll = pageIndexes == null;
+    final int originalPageCount = coreInfo.pages.length;
+    // Decided from the ORIGINAL last page so the trim never depends on
+    // the requested order (e.g. "3,1,2" must not drop an explicitly
+    // selected non-trailing page).
+    final bool originalLastIsEmpty =
+        coreInfo.pages.isNotEmpty && coreInfo.pages.last.isEmpty;
+    final originalLastPage = coreInfo.pages.isNotEmpty
+        ? coreInfo.pages.last
+        : null;
+    bool isFullRangeExport = exportAll;
+    if (!exportAll) {
+      // Export only the requested pages (1-based UI, 0-based here),
+      // preserving the requested order and dropping duplicates.
+      // See saber-notes/saber#1852.
+      final seen = <int>{};
       coreInfo = coreInfo.copyWith(
-        pages: coreInfo.pages.toList()..removeLast(),
+        pages: [
+          for (final i in pageIndexes)
+            if (i >= 0 && i < coreInfo.pages.length && seen.add(i))
+              coreInfo.pages[i],
+        ],
+      );
+      // An explicit range covering every page (e.g. the default "1-N"
+      // dialog value) is semantically a full export, so it gets the same
+      // trailing-empty-page trim as `exportAll` below.
+      // `seen` only holds in-range deduped indexes, so reaching the
+      // original count implies the full set {0..N-1}.
+      if (seen.length == originalPageCount) isFullRangeExport = true;
+    }
+    if (isFullRangeExport &&
+        originalLastIsEmpty &&
+        originalLastPage != null &&
+        coreInfo.pages.length > 1) {
+      // don't export the empty last page (matched by identity, so a
+      // reordered full-range selection drops the right page even if
+      // EditorPage ever gains value equality)
+      coreInfo = coreInfo.copyWith(
+        pages: coreInfo.pages
+            .where((page) => !identical(page, originalLastPage))
+            .toList(),
       );
     }
 
@@ -116,6 +209,18 @@ abstract class EditorExporter {
                         stroke.rect.height,
                         strokeSize / 4,
                         strokeSize / 4,
+                      );
+                    } else if (stroke.isDot) {
+                      // a dot (single-tap / very short stroke, see #1851)
+                      shouldFillShape = true;
+                      final bounds = stroke.lowQualityPath.getBounds();
+                      final radius =
+                          max(bounds.size.width, stroke.options.size) / 2;
+                      pdfGraphics.drawEllipse(
+                        bounds.center.dx,
+                        pageSize.height - bounds.center.dy,
+                        radius,
+                        radius,
                       );
                     } else {
                       shouldFillShape = true;

@@ -98,7 +98,14 @@ class CanvasPainter extends CustomPainter {
         lastColor = color;
       }
 
-      canvas.drawPath(_selectPath(stroke), Paint()..color = color);
+      if (stroke.isDot) {
+        // a dot (single-tap / very short stroke, see #1851)
+        final bounds = stroke.lowQualityPath.getBounds();
+        final radius = max(bounds.size.width, stroke.options.size) / 2;
+        canvas.drawCircle(bounds.center, radius, Paint()..color = color);
+      } else {
+        canvas.drawPath(_selectPath(stroke), Paint()..color = color);
+      }
     }
 
     if (needToRestoreCanvasLayer) canvas.restore();
@@ -146,6 +153,11 @@ class CanvasPainter extends CustomPainter {
           RRect.fromRectAndRadius(stroke.rect, Radius.circular(strokeSize / 4)),
           shapePaint,
         );
+      } else if (stroke.isDot) {
+        // a dot (single-tap / very short stroke, see #1851)
+        final bounds = stroke.lowQualityPath.getBounds();
+        final radius = max(bounds.size.width, stroke.options.size) / 2;
+        canvas.drawCircle(bounds.center, radius, paint);
       } else {
         canvas.drawPath(_selectPath(stroke), paint);
       }
@@ -174,8 +186,18 @@ class CanvasPainter extends CustomPainter {
       paint.maskFilter = _getPencilMaskFilter(currentStroke!.options.size);
     }
 
-    // Current stroke always uses high quality
-    canvas.drawPath(currentStroke!.highQualityPath, paint);
+    if (currentStroke!.isDot) {
+      // a dot (single-tap / very short stroke, see #1851)
+      // Shared radius with committed strokes and PDF export so a tap
+      // doesn't shrink/grow on pen-up. Uses the low-quality path like
+      // the committed branches so classification and size agree.
+      final bounds = currentStroke!.lowQualityPath.getBounds();
+      final radius = max(bounds.size.width, currentStroke!.options.size) / 2;
+      canvas.drawCircle(bounds.center, radius, paint);
+    } else {
+      // Current stroke always uses high quality
+      canvas.drawPath(currentStroke!.highQualityPath, paint);
+    }
   }
 
   void _drawLaserStroke(Canvas canvas, LaserStroke stroke) {
