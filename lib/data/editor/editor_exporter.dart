@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter_quill/flutter_quill.dart';
@@ -116,6 +117,18 @@ abstract class EditorExporter {
                         stroke.rect.height,
                         strokeSize / 4,
                         strokeSize / 4,
+                      );
+                    } else if (stroke.length == 1 || stroke.length == 2) {
+                      // a dot (single-tap / very short stroke, see #1851)
+                      shouldFillShape = true;
+                      final bounds = stroke.lowQualityPath.getBounds();
+                      final radius =
+                          max(bounds.size.width, stroke.options.size * 0.5) / 2;
+                      pdfGraphics.drawEllipse(
+                        bounds.center.dx,
+                        pageSize.height - bounds.center.dy,
+                        radius,
+                        radius,
                       );
                     } else {
                       shouldFillShape = true;
