@@ -98,10 +98,7 @@ class CanvasPainter extends CustomPainter {
         lastColor = color;
       }
 
-      if (stroke.length == 1 ||
-          (stroke.length == 2 &&
-              stroke.lowQualityPath.getBounds().longestSide <=
-                  stroke.options.size)) {
+      if (stroke.isDot) {
         // a dot (single-tap / very short stroke, see #1851)
         final bounds = stroke.lowQualityPath.getBounds();
         final radius = max(bounds.size.width, stroke.options.size) / 2;
@@ -156,10 +153,7 @@ class CanvasPainter extends CustomPainter {
           RRect.fromRectAndRadius(stroke.rect, Radius.circular(strokeSize / 4)),
           shapePaint,
         );
-      } else if (stroke.length == 1 ||
-          (stroke.length == 2 &&
-              stroke.lowQualityPath.getBounds().longestSide <=
-                  stroke.options.size)) {
+      } else if (stroke.isDot) {
         // a dot (single-tap / very short stroke, see #1851)
         final bounds = stroke.lowQualityPath.getBounds();
         final radius = max(bounds.size.width, stroke.options.size) / 2;
@@ -192,10 +186,7 @@ class CanvasPainter extends CustomPainter {
       paint.maskFilter = _getPencilMaskFilter(currentStroke!.options.size);
     }
 
-    if (currentStroke!.length == 1 ||
-        (currentStroke!.length == 2 &&
-            currentStroke!.highQualityPath.getBounds().longestSide <=
-                currentStroke!.options.size)) {
+    if (currentStroke!.isDot) {
       // a dot (single-tap / very short stroke, see #1851)
       // Shared radius with committed strokes and PDF export so a tap
       // doesn't shrink/grow on pen-up.

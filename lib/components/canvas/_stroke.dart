@@ -23,6 +23,19 @@ class Stroke {
   bool get isEmpty => points.isEmpty;
   int get length => points.length;
 
+  /// Whether this stroke is a tap dot (see #1851).
+  ///
+  /// Uses raw input-point travel, NOT expanded outline bounds
+  /// (outline bounds always include the pen width, so a
+  /// `bounds.longestSide <= size` check is unreachable for any
+  /// 2-point stroke with non-zero travel).
+  bool get isDot {
+    if (length == 1) return true;
+    if (length != 2) return false;
+    return points[0].distanceSquaredTo(points[1]) <=
+        options.size * options.size;
+  }
+
   int pageIndex;
   HasSize page;
   final ToolId toolId;

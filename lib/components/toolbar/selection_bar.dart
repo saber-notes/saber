@@ -53,7 +53,15 @@ class SelectionBar extends StatelessWidget {
             // The scroll view keeps the 10 dots from overflowing narrow
             // phone canvases and clipping the action buttons.
             if (selectedColor != null)
-              Flexible(
+              ConstrainedBox(
+                // Self-bounding (no flex) so this never throws
+                // "RenderFlex unbounded + flex" in unbounded parents.
+                // Reserve ~160px for buttons + divider + padding;
+                // presets scroll past that on narrow phones.
+                constraints: BoxConstraints(
+                  maxWidth:
+                      (MediaQuery.maybeSizeOf(context)?.width ?? 800) - 160,
+                ),
                 child: SingleChildScrollView(
                   scrollDirection: .horizontal,
                   child: Row(

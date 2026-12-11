@@ -197,10 +197,7 @@ abstract class EditorExporter {
                         strokeSize / 4,
                         strokeSize / 4,
                       );
-                    } else if (stroke.length == 1 ||
-                        (stroke.length == 2 &&
-                            stroke.lowQualityPath.getBounds().longestSide <=
-                                stroke.options.size)) {
+                    } else if (stroke.isDot) {
                       // a dot (single-tap / very short stroke, see #1851)
                       shouldFillShape = true;
                       final bounds = stroke.lowQualityPath.getBounds();
