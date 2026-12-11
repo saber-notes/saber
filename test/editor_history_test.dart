@@ -46,4 +46,14 @@ void main() {
 
     expect(history.undo(), item2, reason: 'Undo should return the last item');
   });
+
+  test('Discarding a change does not make it redoable', () {
+    final history = EditorHistory();
+    const item = HistoricDelete(strokes: [], images: []);
+
+    history.recordChange(item);
+    expect(history.discardLastChange(), item);
+    expect(history.canUndo, false);
+    expect(history.canRedo, false);
+  });
 }
