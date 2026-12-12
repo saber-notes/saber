@@ -43,6 +43,31 @@ class _EditorPageManagerState extends State<EditorPageManager> {
     screenWidth: MediaQuery.sizeOf(context).width,
     transformationController: widget.transformationController,
   );
+  static const double _previewHeight = 250;
+  static const double _buttonsRowHeight = 48;
+
+  /// Total height of one page item: padding + preview row + buttons row.
+  static const double _pageItemHeight = _previewHeight + _buttonsRowHeight + 16;
+
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    final pageCount = widget.coreInfo.pages.length;
+    final current = pageCount == 0
+        ? 0
+        : (widget.currentPageIndex ?? 0).clamp(0, pageCount - 1).toInt();
+    _scrollController = ScrollController(
+      initialScrollOffset: current * _pageItemHeight,
+    );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   Future<void> _goToPage() async {
     if (widget.coreInfo.pages.isEmpty) return;
@@ -68,140 +93,152 @@ class _EditorPageManagerState extends State<EditorPageManager> {
     return SizedBox(
       width: cupertino ? null : 300,
       height: cupertino ? 600 : null,
-      child: ReorderableListView.builder(
-        buildDefaultDragHandles: false,
-        header: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              Text(
-                '${(widget.currentPageIndex ?? 0) + 1} / ${widget.coreInfo.pages.length}',
-              ),
-              const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.find_in_page),
-                tooltip: t.editor.goToPage,
-                onPressed: _goToPage,
-              ),
-            ],
-          ),
-        ),
-        itemCount: widget.coreInfo.pages.length,
-        itemBuilder: (context, pageIndex) {
-          final isEmptyLastPage =
-              pageIndex == widget.coreInfo.pages.length - 1 &&
-              widget.coreInfo.pages[pageIndex].isEmpty;
-          return InkWell(
-            key: ValueKey(pageIndex),
-            onTap: () => scrollToPage(pageIndex),
-            child: Padding(
-              padding: const .all(8),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: .spaceAround,
-                    children: [
-                      Text(
-                        '${pageIndex + 1} / ${widget.coreInfo.pages.length}',
-                      ),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: cupertino ? 100 : 150,
-                          maxHeight: 250,
-                        ),
-                        child: FittedBox(
-                          child: CanvasPreview(
-                            pageIndex: pageIndex,
-                            height: null,
-                            coreInfo: widget.coreInfo,
-                          ),
-                        ),
-                      ),
-                      MouseRegion(
-                        cursor: SystemMouseCursors.resizeUpDown,
-                        child: ReorderableDragStartListener(
-                          index: pageIndex,
-                          child: const Padding(
-                            padding: .all(8),
-                            child: Icon(Icons.drag_handle),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: .center,
-                    children: [
-                      IconButton(
-                        tooltip: t.editor.menu.insertPage,
-                        icon: const AdaptiveIcon(
-                          icon: Icons.insert_page_break,
-                          cupertinoIcon: CupertinoIcons.add,
-                        ),
-                        onPressed: () => setState(() {
-                          widget.insertPageAfter(pageIndex);
-                          scrollToPage(pageIndex + 1);
-                        }),
-                      ),
-                      IconButton(
-                        tooltip: t.editor.menu.duplicatePage,
-                        icon: const AdaptiveIcon(
-                          icon: Icons.content_copy,
-                          cupertinoIcon: CupertinoIcons.doc_on_clipboard,
-                        ),
-                        onPressed: () => setState(() {
-                          widget.duplicatePage(pageIndex);
-                          scrollToPage(pageIndex + 1);
-                        }),
-                      ),
-                      IconButton(
-                        tooltip: t.editor.menu.clearPage(
-                          page: pageIndex + 1,
-                          totalPages: widget.coreInfo.pages.length,
-                        ),
-                        icon: const Icon(Icons.cleaning_services),
-                        onPressed: isEmptyLastPage
-                            ? null
-                            : () => setState(() {
-                                widget.clearPage(pageIndex);
-                                scrollToPage(pageIndex);
-                              }),
-                      ),
-                      IconButton(
-                        tooltip: t.editor.menu.deletePage,
-                        icon: const AdaptiveIcon(
-                          icon: Icons.delete,
-                          cupertinoIcon: CupertinoIcons.delete,
-                        ),
-                        onPressed: isEmptyLastPage
-                            ? null
-                            : () => setState(() {
-                                widget.deletePage(pageIndex);
-                                scrollToPage(pageIndex);
-                              }),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Text(
+                  '${(widget.currentPageIndex ?? 0) + 1} / ${widget.coreInfo.pages.length}',
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.find_in_page),
+                  tooltip: t.editor.goToPage,
+                  onPressed: _goToPage,
+                ),
+              ],
             ),
-          );
-        },
-        onReorderItem: (oldIndex, newIndex) {
-          if (oldIndex == newIndex) return;
-          widget.coreInfo.pages.insert(
-            newIndex,
-            widget.coreInfo.pages.removeAt(oldIndex),
-          );
+          ),
+          Expanded(
+            child: ReorderableListView.builder(
+              buildDefaultDragHandles: false,
+              scrollController: _scrollController,
+              itemExtent: _pageItemHeight,
+              itemCount: widget.coreInfo.pages.length,
+              itemBuilder: (context, pageIndex) {
+                final isEmptyLastPage =
+                    pageIndex == widget.coreInfo.pages.length - 1 &&
+                    widget.coreInfo.pages[pageIndex].isEmpty;
+                return InkWell(
+                  key: ValueKey(pageIndex),
+                  onTap: () => scrollToPage(pageIndex),
+                  child: Padding(
+                    padding: const .all(8),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: .spaceAround,
+                          children: [
+                            Text(
+                              '${pageIndex + 1} / ${widget.coreInfo.pages.length}',
+                            ),
+                            SizedBox(
+                              width: cupertino ? 100 : 150,
+                              height: _previewHeight,
+                              child: FittedBox(
+                                child: MediaQuery(
+                                  // PdfPageView rasterizes at layoutSize * devicePixelRatio;
+                                  // without this each thumbnail is a full-page bitmap.
+                                  data: MediaQuery.of(context)
+                                      .copyWith(devicePixelRatio: 0.2),
+                                  child: CanvasPreview(
+                                    pageIndex: pageIndex,
+                                    height: null,
+                                    coreInfo: widget.coreInfo,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            MouseRegion(
+                              cursor: SystemMouseCursors.resizeUpDown,
+                              child: ReorderableDragStartListener(
+                                index: pageIndex,
+                                child: const Padding(
+                                  padding: .all(8),
+                                  child: Icon(Icons.drag_handle),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: .center,
+                          children: [
+                            IconButton(
+                              tooltip: t.editor.menu.insertPage,
+                              icon: const AdaptiveIcon(
+                                icon: Icons.insert_page_break,
+                                cupertinoIcon: CupertinoIcons.add,
+                              ),
+                              onPressed: () => setState(() {
+                                widget.insertPageAfter(pageIndex);
+                                scrollToPage(pageIndex + 1);
+                              }),
+                            ),
+                            IconButton(
+                              tooltip: t.editor.menu.duplicatePage,
+                              icon: const AdaptiveIcon(
+                                icon: Icons.content_copy,
+                                cupertinoIcon: CupertinoIcons.doc_on_clipboard,
+                              ),
+                              onPressed: () => setState(() {
+                                widget.duplicatePage(pageIndex);
+                                scrollToPage(pageIndex + 1);
+                              }),
+                            ),
+                            IconButton(
+                              tooltip: t.editor.menu.clearPage(
+                                page: pageIndex + 1,
+                                totalPages: widget.coreInfo.pages.length,
+                              ),
+                              icon: const Icon(Icons.cleaning_services),
+                              onPressed: isEmptyLastPage
+                                  ? null
+                                  : () => setState(() {
+                                      widget.clearPage(pageIndex);
+                                      scrollToPage(pageIndex);
+                                    }),
+                            ),
+                            IconButton(
+                              tooltip: t.editor.menu.deletePage,
+                              icon: const AdaptiveIcon(
+                                icon: Icons.delete,
+                                cupertinoIcon: CupertinoIcons.delete,
+                              ),
+                              onPressed: isEmptyLastPage
+                                  ? null
+                                  : () => setState(() {
+                                      widget.deletePage(pageIndex);
+                                      scrollToPage(pageIndex);
+                                    }),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+              onReorderItem: (oldIndex, newIndex) {
+                if (oldIndex == newIndex) return;
+                widget.coreInfo.pages.insert(
+                  newIndex,
+                  widget.coreInfo.pages.removeAt(oldIndex),
+                );
 
-          // reassign pageIndex of pages' strokes and images
-          for (int i = 0; i < widget.coreInfo.pages.length; i++) {
-            final page = widget.coreInfo.pages[i];
-            page.updatePageIndex(i);
-          }
+                // reassign pageIndex of pages' strokes and images
+                for (int i = 0; i < widget.coreInfo.pages.length; i++) {
+                  final page = widget.coreInfo.pages[i];
+                  page.updatePageIndex(i);
+                }
 
-          widget.redrawAndSave();
-        },
+                widget.redrawAndSave();
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
