@@ -43,23 +43,31 @@ class _EditorPageManagerState extends State<EditorPageManager> {
     screenWidth: MediaQuery.sizeOf(context).width,
     transformationController: widget.transformationController,
   );
+
   static const double _previewHeight = 250;
   static const double _buttonsRowHeight = 48;
-
-  /// Total height of one page item: padding + preview row + buttons row.
   static const double _pageItemHeight = _previewHeight + _buttonsRowHeight + 16;
 
   late final ScrollController _scrollController;
+
+  late int _selectedPageIndex;
+
+  void _selectPage(int pageIndex) {
+    final pageCount = widget.coreInfo.pages.length;
+    if (pageCount == 0) return;
+    _selectedPageIndex = pageIndex.clamp(0, pageCount - 1).toInt();
+    scrollToPage(_selectedPageIndex);
+  }
 
   @override
   void initState() {
     super.initState();
     final pageCount = widget.coreInfo.pages.length;
-    final current = pageCount == 0
+    _selectedPageIndex = pageCount == 0
         ? 0
         : (widget.currentPageIndex ?? 0).clamp(0, pageCount - 1).toInt();
     _scrollController = ScrollController(
-      initialScrollOffset: current * _pageItemHeight,
+      initialScrollOffset: _selectedPageIndex * _pageItemHeight,
     );
   }
 
@@ -75,14 +83,14 @@ class _EditorPageManagerState extends State<EditorPageManager> {
     final page = await showDialog<int>(
       context: context,
       builder: (context) => GoToPageDialog(
-        currentPage: widget.currentPageIndex ?? 0,
+        currentPage: _selectedPageIndex,
         totalPages: widget.coreInfo.pages.length,
       ),
     );
 
     if (page == null || !mounted) return;
 
-    scrollToPage(page);
+    _selectPage(page);
     Navigator.of(context).pop(); // close the pages dialog
   }
 
@@ -100,7 +108,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
             child: Row(
               children: [
                 Text(
-                  '${(widget.currentPageIndex ?? 0) + 1} / ${widget.coreInfo.pages.length}',
+                  '${_selectedPageIndex + 1} / ${widget.coreInfo.pages.length}',
                 ),
                 const Spacer(),
                 IconButton(
@@ -123,7 +131,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                     widget.coreInfo.pages[pageIndex].isEmpty;
                 return InkWell(
                   key: ValueKey(pageIndex),
-                  onTap: () => scrollToPage(pageIndex),
+                  onTap: () => setState(() => _selectPage(pageIndex)),
                   child: Padding(
                     padding: const .all(8),
                     child: Column(
@@ -174,7 +182,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                               ),
                               onPressed: () => setState(() {
                                 widget.insertPageAfter(pageIndex);
-                                scrollToPage(pageIndex + 1);
+                                _selectPage(pageIndex + 1);
                               }),
                             ),
                             IconButton(
@@ -185,7 +193,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                               ),
                               onPressed: () => setState(() {
                                 widget.duplicatePage(pageIndex);
-                                scrollToPage(pageIndex + 1);
+                                _selectPage(pageIndex + 1);
                               }),
                             ),
                             IconButton(
@@ -198,7 +206,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                                   ? null
                                   : () => setState(() {
                                       widget.clearPage(pageIndex);
-                                      scrollToPage(pageIndex);
+                                      _selectPage(pageIndex);
                                     }),
                             ),
                             IconButton(
@@ -211,7 +219,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                                   ? null
                                   : () => setState(() {
                                       widget.deletePage(pageIndex);
-                                      scrollToPage(pageIndex);
+                                      _selectPage(pageIndex);
                                     }),
                             ),
                           ],
