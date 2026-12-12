@@ -20,6 +20,7 @@ import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/nextcloud/nc_http_overrides.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
+import 'package:saber/data/nextcloud/sync_network.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
@@ -146,6 +147,11 @@ void startSyncAfterLoaded() async {
   // start syncing
   syncer.downloader.refresh();
   syncer.uploader.refresh();
+
+  SyncNetwork.listen(() {
+    syncer.downloader.refresh();
+    syncer.uploader.refresh();
+  });
 }
 
 void setLocale() {
@@ -167,6 +173,12 @@ void setupBackgroundSync() {
   if (!stows.syncInBackground.value) return;
 
   Workmanager().initialize(doBackgroundSync);
+  registerBackgroundSync();
+  stows.syncOnlyOverWifi.removeListener(registerBackgroundSync);
+  stows.syncOnlyOverWifi.addListener(registerBackgroundSync);
+}
+
+void registerBackgroundSync() {
   const uniqueName = 'background-sync';
   const initialDelay = Duration(hours: 12);
   final constraints = Constraints(
@@ -176,6 +188,7 @@ void setupBackgroundSync() {
     requiresDeviceIdle: true,
     requiresStorageNotLow: true,
   );
+  final inputData = {syncOnlyOverWifiInputKey: stows.syncOnlyOverWifi.value};
 
   if (Platform.isAndroid)
     Workmanager().registerPeriodicTask(
@@ -184,6 +197,8 @@ void setupBackgroundSync() {
       frequency: initialDelay,
       initialDelay: initialDelay,
       constraints: constraints,
+      inputData: inputData,
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     );
   else if (Platform.isIOS)
     Workmanager().registerOneOffTask(
@@ -191,12 +206,17 @@ void setupBackgroundSync() {
       uniqueName,
       initialDelay: initialDelay,
       constraints: constraints,
+      inputData: inputData,
+      existingWorkPolicy: ExistingWorkPolicy.replace,
     );
 }
 
+const syncOnlyOverWifiInputKey = 'syncOnlyOverWifi';
+
 @pragma('vm:entry-point')
 void doBackgroundSync() {
-  Workmanager().executeTask((_, _) async {
+  Workmanager().executeTask((_, inputData) async {
+    stows.syncOnlyOverWifi.value = inputData?[syncOnlyOverWifiInputKey] == true;
     FlavorConfig.setupFromEnvironment();
     StrokeOptionsExtension.setDefaults();
     Editor.canRasterPdf = false;
