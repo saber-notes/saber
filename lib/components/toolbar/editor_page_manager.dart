@@ -4,6 +4,7 @@ import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_preview.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/saber_theme.dart';
+import 'package:saber/components/toolbar/go_to_page_dialog.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/i18n/strings.g.dart';
 
@@ -43,6 +44,23 @@ class _EditorPageManagerState extends State<EditorPageManager> {
     transformationController: widget.transformationController,
   );
 
+  Future<void> _goToPage() async {
+    if (widget.coreInfo.pages.isEmpty) return;
+
+    final page = await showDialog<int>(
+      context: context,
+      builder: (context) => GoToPageDialog(
+        currentPage: widget.currentPageIndex ?? 0,
+        totalPages: widget.coreInfo.pages.length,
+      ),
+    );
+
+    if (page == null || !mounted) return;
+
+    scrollToPage(page);
+    Navigator.of(context).pop(); // close the pages dialog
+  }
+
   @override
   Widget build(BuildContext context) {
     final platform = Theme.of(context).platform;
@@ -52,6 +70,22 @@ class _EditorPageManagerState extends State<EditorPageManager> {
       height: cupertino ? 600 : null,
       child: ReorderableListView.builder(
         buildDefaultDragHandles: false,
+        header: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              Text(
+                '${(widget.currentPageIndex ?? 0) + 1} / ${widget.coreInfo.pages.length}',
+              ),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.find_in_page),
+                tooltip: t.editor.goToPage,
+                onPressed: _goToPage,
+              ),
+            ],
+          ),
+        ),
         itemCount: widget.coreInfo.pages.length,
         itemBuilder: (context, pageIndex) {
           final isEmptyLastPage =
