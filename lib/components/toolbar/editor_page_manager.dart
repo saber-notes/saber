@@ -112,7 +112,10 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.find_in_page),
+                  icon: const AdaptiveIcon(
+                    icon: Icons.find_in_page,
+                    cupertinoIcon: CupertinoIcons.search,
+                  ),
                   tooltip: t.editor.goToPage,
                   onPressed: _goToPage,
                 ),
@@ -129,6 +132,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                 final isEmptyLastPage =
                     pageIndex == widget.coreInfo.pages.length - 1 &&
                     widget.coreInfo.pages[pageIndex].isEmpty;
+                final isReadOnly = widget.coreInfo.readOnly;
                 return InkWell(
                   key: ValueKey(pageIndex),
                   onTap: () => setState(() => _selectPage(pageIndex)),
@@ -147,8 +151,6 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                               height: _previewHeight,
                               child: FittedBox(
                                 child: MediaQuery(
-                                  // PdfPageView rasterizes at layoutSize * devicePixelRatio;
-                                  // without this each thumbnail is a full-page bitmap.
                                   data: MediaQuery.of(context)
                                       .copyWith(devicePixelRatio: 0.2),
                                   child: CanvasPreview(
@@ -159,13 +161,16 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                                 ),
                               ),
                             ),
-                            MouseRegion(
-                              cursor: SystemMouseCursors.resizeUpDown,
-                              child: ReorderableDragStartListener(
-                                index: pageIndex,
-                                child: const Padding(
-                                  padding: .all(8),
-                                  child: Icon(Icons.drag_handle),
+                            IgnorePointer(
+                              ignoring: isReadOnly,
+                              child: MouseRegion(
+                                cursor: SystemMouseCursors.resizeUpDown,
+                                child: ReorderableDragStartListener(
+                                  index: pageIndex,
+                                  child: const Padding(
+                                    padding: .all(8),
+                                    child: Icon(Icons.drag_handle),
+                                  ),
                                 ),
                               ),
                             ),
@@ -180,10 +185,12 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                                 icon: Icons.insert_page_break,
                                 cupertinoIcon: CupertinoIcons.add,
                               ),
-                              onPressed: () => setState(() {
-                                widget.insertPageAfter(pageIndex);
-                                _selectPage(pageIndex + 1);
-                              }),
+                              onPressed: isReadOnly
+                                  ? null
+                                  : () => setState(() {
+                                      widget.insertPageAfter(pageIndex);
+                                      _selectPage(pageIndex + 1);
+                                    }),
                             ),
                             IconButton(
                               tooltip: t.editor.menu.duplicatePage,
@@ -191,10 +198,12 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                                 icon: Icons.content_copy,
                                 cupertinoIcon: CupertinoIcons.doc_on_clipboard,
                               ),
-                              onPressed: () => setState(() {
-                                widget.duplicatePage(pageIndex);
-                                _selectPage(pageIndex + 1);
-                              }),
+                              onPressed: isReadOnly
+                                  ? null
+                                  : () => setState(() {
+                                      widget.duplicatePage(pageIndex);
+                                      _selectPage(pageIndex + 1);
+                                    }),
                             ),
                             IconButton(
                               tooltip: t.editor.menu.clearPage(
@@ -202,7 +211,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                                 totalPages: widget.coreInfo.pages.length,
                               ),
                               icon: const Icon(Icons.cleaning_services),
-                              onPressed: isEmptyLastPage
+                              onPressed: isReadOnly || isEmptyLastPage
                                   ? null
                                   : () => setState(() {
                                       widget.clearPage(pageIndex);
@@ -215,7 +224,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                                 icon: Icons.delete,
                                 cupertinoIcon: CupertinoIcons.delete,
                               ),
-                              onPressed: isEmptyLastPage
+                              onPressed: isReadOnly || isEmptyLastPage
                                   ? null
                                   : () => setState(() {
                                       widget.deletePage(pageIndex);
@@ -236,7 +245,6 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                   widget.coreInfo.pages.removeAt(oldIndex),
                 );
 
-                // reassign pageIndex of pages' strokes and images
                 for (int i = 0; i < widget.coreInfo.pages.length; i++) {
                   final page = widget.coreInfo.pages[i];
                   page.updatePageIndex(i);
