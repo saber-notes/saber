@@ -14,7 +14,7 @@ home:
     whiteboard: Whiteboard
     settings: Einstellungen
   tooltips:
-    newNote: Notiz erstellen
+    newNote: Neue Notiz
     showUpdateDialog: Update-Hinweis anzeigen
     exportNote: Notiz exportieren
   create:
