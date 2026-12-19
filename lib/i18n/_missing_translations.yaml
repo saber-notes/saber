@@ -239,12 +239,6 @@ ca:
       unlockAxisAlignedPan(OUTDATED): Unlock panning to horizontal or vertical
 cs:
 de:
-  home:
-    layout:
-      masonryGrid(OUTDATED): Masonry grid
-      simpleGrid(OUTDATED): Simple grid
-  profile:
-    quotaUsageUncapped(OUTDATED): You're using $used
 eo:
   home:
     renameNote:
@@ -906,19 +900,6 @@ ja:
       message(OUTDATED): "PDF files cannot be added as image. Use \"@:editor.menu.import > PDF\" for that."
 ko:
 nl:
-  home:
-    sort:
-      sortBy(OUTDATED): Sort by
-      nameAToZ(OUTDATED): Name (A-Z)
-      nameZToA(OUTDATED): Name (Z-A)
-      lastModifiedNewToOld(OUTDATED): Edited (Newest first)
-      lastModifiedOldToNew(OUTDATED): Edited (Oldest first)
-    layout:
-      layout(OUTDATED): Layout
-      masonryGrid(OUTDATED): Masonry grid
-      simpleGrid(OUTDATED): Simple grid
-  profile:
-    quotaUsageUncapped(OUTDATED): You're using $used
   editor:
     photoPdfError:
       title(OUTDATED): Error
@@ -1329,11 +1310,9 @@ pt-BR:
       masonryGrid(OUTDATED): Masonry grid
   settings:
     prefLabels:
-      customDataDir(OUTDATED): Custom Saber folder
       sentry(OUTDATED): Error reporting
     prefDescriptions:
       autoDisableFingerDrawingWhenStylusDetected(OUTDATED): Turn off finger drawing when a stylus is detected
-      autosave(OUTDATED): Auto-save after a short delay, or never
       shapeRecognitionDelay(OUTDATED): How often to update the shape preview
       autoStraightenLines(OUTDATED): Straightens long lines without having to use the shape pen
       sentry:
@@ -1341,45 +1320,24 @@ pt-BR:
         inactive(OUTDATED): Inactive
         activeUntilRestart(OUTDATED): Active until you restart the app
         inactiveUntilRestart(OUTDATED): Inactive until you restart the app
-    layoutSizes:
-      tablet(OUTDATED): Tablet
     resyncEverything(OUTDATED): Resync everything
-    openDataDir(OUTDATED): Open Saber folder
     customDataDir:
-      cancel(OUTDATED): Cancel
-      select(OUTDATED): Select
-      mustBeEmpty(OUTDATED): Selected folder must be empty
       mustBeDoneSyncing(OUTDATED): Make sure syncing is complete before changing the folder
-      unsupported(OUTDATED): This feature is currently only for developers. Using it will likely result in data loss.
     autosaveDisabled(OUTDATED): Never
     shapeRecognitionDisabled(OUTDATED): Never
   logs:
-    logs(OUTDATED): Logs
-    viewLogs(OUTDATED): View logs
-    debuggingInfo(OUTDATED): Logs contain information useful for debugging and development
-    noLogs(OUTDATED): No logs here!
     useTheApp(OUTDATED): Logs will appear here as you use the app
   login:
-    notYou(rich)(OUTDATED): Not you? ${undoLogin(Choose another account)}.
     status:
-      hi(OUTDATED): Hi, $u!
       almostDone(OUTDATED): Almost ready for syncing, tap to finish logging in
     ncLoginStep:
       whereToStoreData(OUTDATED): "Choose where you want to store your data:"
       saberNcServer(OUTDATED): Saber's Nextcloud server
-      otherNcServer(OUTDATED): Other Nextcloud server
-      serverUrl(OUTDATED): Server URL
       loginWithSaber(OUTDATED): Login with Saber
-      loginWithNextcloud(OUTDATED): Login with Nextcloud
       loginFlow:
-        pleaseAuthorize(OUTDATED): Please authorize Saber to access your Nextcloud account
         followPrompts(OUTDATED): Please follow the prompts in the Nextcloud interface
-        browserDidntOpen(OUTDATED): Login page didn't open? Click here
     encLoginStep:
-      enterEncPassword(OUTDATED): "To protect your data, please enter your encryption password:"
-      newToSaber(OUTDATED): New to Saber? Just enter a new encryption password.
       encPassword(OUTDATED): Encryption password
-      encFaqTitle(OUTDATED): Frequently asked questions
       wrongEncPassword(OUTDATED): Decryption failed with the provided password. Please try entering it again.
       connectionFailed(OUTDATED): Something went wrong connecting to the server. Please try again later.
       encFaq(OUTDATED):

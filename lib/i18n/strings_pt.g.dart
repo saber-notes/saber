@@ -82,6 +82,8 @@ class Translations$home$pt extends Translations$home$en {
 	@override late final Translations$home$deleteNoteDialog$pt deleteNoteDialog = Translations$home$deleteNoteDialog$pt.internal(_root);
 	@override late final Translations$home$renameFolder$pt renameFolder = Translations$home$renameFolder$pt.internal(_root);
 	@override late final Translations$home$deleteFolder$pt deleteFolder = Translations$home$deleteFolder$pt.internal(_root);
+	@override late final Translations$home$sort$pt sort = Translations$home$sort$pt.internal(_root);
+	@override late final Translations$home$layout$pt layout = Translations$home$layout$pt.internal(_root);
 }
 
 // Path: sentry
@@ -115,9 +117,9 @@ class Translations$settings$pt extends Translations$settings$en {
 		'Esquerda',
 	];
 	@override late final Translations$settings$reset$pt reset = Translations$settings$reset$pt.internal(_root);
+	@override String get openDataDir => 'Abrir pasta do Saber';
 	@override late final Translations$settings$customDataDir$pt customDataDir = Translations$settings$customDataDir$pt.internal(_root);
 	@override String get resyncEverything => 'Sincronizar tudo';
-	@override String get openDataDir => 'Abrir pasta Saber';
 	@override String get autosaveDisabled => 'Nunca';
 	@override String get shapeRecognitionDisabled => 'Nunca';
 }
@@ -130,9 +132,9 @@ class Translations$logs$pt extends Translations$logs$en {
 
 	// Translations
 	@override String get logs => 'Registros';
-	@override String get viewLogs => 'Ver logs';
-	@override String get debuggingInfo => 'Os logs contêm informações úteis para depuração e desenvolvimento';
-	@override String get noLogs => 'Nenhum log aqui!';
+	@override String get viewLogs => 'Visualizar registros';
+	@override String get debuggingInfo => 'Os registros contem informações para úteis para depuração e desenvolvimento';
+	@override String get noLogs => 'Sem registros!';
 	@override String get useTheApp => 'Os logs aparecerão aqui enquanto você usa o aplicativo';
 }
 
@@ -150,14 +152,14 @@ class Translations$login$pt extends Translations$login$en {
 		linkToSignup('Registe-se agora'),
 		const TextSpan(text: '!'),
 	]);
-	@override late final Translations$login$status$pt status = Translations$login$status$pt.internal(_root);
-	@override late final Translations$login$ncLoginStep$pt ncLoginStep = Translations$login$ncLoginStep$pt.internal(_root);
-	@override late final Translations$login$encLoginStep$pt encLoginStep = Translations$login$encLoginStep$pt.internal(_root);
 	@override TextSpan notYou({required InlineSpanBuilder undoLogin}) => TextSpan(children: [
-		const TextSpan(text: 'Não você? '),
+		const TextSpan(text: 'Não é você? '),
 		undoLogin('Escolher outra conta'),
 		const TextSpan(text: '.'),
 	]);
+	@override late final Translations$login$status$pt status = Translations$login$status$pt.internal(_root);
+	@override late final Translations$login$ncLoginStep$pt ncLoginStep = Translations$login$ncLoginStep$pt.internal(_root);
+	@override late final Translations$login$encLoginStep$pt encLoginStep = Translations$login$encLoginStep$pt.internal(_root);
 }
 
 // Path: profile
@@ -371,6 +373,28 @@ class Translations$home$deleteFolder$pt extends Translations$home$deleteFolder$e
 	@override String get alsoDeleteContents => 'Apagar também todas as notas dentro desta pasta';
 }
 
+// Path: home.sort
+class Translations$home$sort$pt extends Translations$home$sort$en {
+	Translations$home$sort$pt.internal(TranslationsPt root) : this._root = root, super.internal(root);
+
+	final TranslationsPt _root; // ignore: unused_field
+
+	// Translations
+	@override String get sortBy => 'Classificar por';
+	@override String get nameAToZ => 'Nome (A-Z)';
+	@override String get nameZToA => 'Nome (Z-A)';
+}
+
+// Path: home.layout
+class Translations$home$layout$pt extends Translations$home$layout$en {
+	Translations$home$layout$pt.internal(TranslationsPt root) : this._root = root, super.internal(root);
+
+	final TranslationsPt _root; // ignore: unused_field
+
+	// Translations
+	@override String get simpleGrid => 'Grid simples';
+}
+
 // Path: sentry.consent
 class Translations$sentry$consent$pt extends Translations$sentry$consent$en {
 	Translations$sentry$consent$pt.internal(TranslationsPt root) : this._root = root, super.internal(root);
@@ -429,7 +453,7 @@ class Translations$settings$prefLabels$pt extends Translations$settings$prefLabe
 	@override String get autosave => 'Auto-gravar';
 	@override String get shapeRecognitionDelay => 'Atraso no reconhecimento de formatos';
 	@override String get autoStraightenLines => 'Auto alinhamento de linhas';
-	@override String get customDataDir => 'Pasta Saber personalizada';
+	@override String get customDataDir => 'Pasta Saber customizada';
 	@override String get sentry => 'Relatório de erro';
 }
 
@@ -449,10 +473,10 @@ class Translations$settings$prefDescriptions$pt extends Translations$settings$pr
 	@override late final Translations$settings$prefDescriptions$hideFingerDrawing$pt hideFingerDrawing = Translations$settings$prefDescriptions$hideFingerDrawing$pt.internal(_root);
 	@override String get editorPromptRename => 'Pode sempre renomear as notas mais tarde';
 	@override String get printPageIndicators => 'Mostrar os indicadores de página nas exportações';
+	@override String get autosave => 'Salvamento Automático após um tempo, ou nunca';
 	@override String get shouldAlwaysAlertForUpdates => 'Conte-me sobre atualizações assim que elas estiverem disponíveis';
 	@override late final Translations$settings$prefDescriptions$sentry$pt sentry = Translations$settings$prefDescriptions$sentry$pt.internal(_root);
 	@override String get autoDisableFingerDrawingWhenStylusDetected => 'Desligar o desenho com o dedo quando um stylus for detectado';
-	@override String get autosave => 'Salvar automaticamente após um breve atraso, ou nunca';
 	@override String get shapeRecognitionDelay => 'Com que frequência atualizar a prévia da forma?';
 	@override String get autoStraightenLines => 'Endireita linhas longas sem precisar usar a caneta de forma';
 }
@@ -511,9 +535,9 @@ class Translations$settings$customDataDir$pt extends Translations$settings$custo
 	// Translations
 	@override String get cancel => 'Cancelar';
 	@override String get select => 'Selecionar';
-	@override String get mustBeEmpty => 'A pasta selecionada deve estar vazia';
+	@override String get mustBeEmpty => 'A pasta selecionada deve ser vazia';
+	@override String get unsupported => 'Essa função é atualmente disponível apenas para desenvolvedores. Usar isso poderá resulta em perda de dados.';
 	@override String get mustBeDoneSyncing => 'Certifique-se de que a sincronização esteja completa antes de mudar a pasta';
-	@override String get unsupported => 'Este recurso é atualmente apenas para desenvolvedores. O uso dele provavelmente resultará em perda de dados.';
 }
 
 // Path: login.form
@@ -539,8 +563,8 @@ class Translations$login$status$pt extends Translations$login$status$en {
 	// Translations
 	@override String get loggedOut => 'Desconectado';
 	@override String get tapToLogin => 'Toque para fazer login com o Nextcloud';
-	@override String get loggedIn => 'Logado com o Nextcloud';
 	@override String hi({required Object u}) => 'Olá, ${u}!';
+	@override String get loggedIn => 'Logado com o Nextcloud';
 	@override String get almostDone => 'Quase pronto para sincronizar, toque para finalizar o login';
 }
 
@@ -551,13 +575,13 @@ class Translations$login$ncLoginStep$pt extends Translations$login$ncLoginStep$e
 	final TranslationsPt _root; // ignore: unused_field
 
 	// Translations
+	@override String get otherNcServer => 'Outro servidor Nextcloud';
+	@override String get serverUrl => 'URL do Servidor';
+	@override String get loginWithNextcloud => 'Login com Nextcloud';
 	@override late final Translations$login$ncLoginStep$loginFlow$pt loginFlow = Translations$login$ncLoginStep$loginFlow$pt.internal(_root);
 	@override String get whereToStoreData => 'Escolha onde você deseja armazenar seus dados:';
 	@override String get saberNcServer => 'Servidor Nextcloud do Saber';
-	@override String get otherNcServer => 'Outro servidor Nextcloud';
-	@override String get serverUrl => 'URL do servidor';
 	@override String get loginWithSaber => 'Entrar com Saber';
-	@override String get loginWithNextcloud => 'Fazer login com o Nextcloud';
 }
 
 // Path: login.encLoginStep
@@ -567,15 +591,15 @@ class Translations$login$encLoginStep$pt extends Translations$login$encLoginStep
 	final TranslationsPt _root; // ignore: unused_field
 
 	// Translations
+	@override String get enterEncPassword => 'Para proteger seus dados, por favor insira seu senha para criptografar:';
+	@override String get newToSaber => 'Novo no Saber? Insira um senha para criptografar seus dados.';
+	@override String get encFaqTitle => 'Perguntas Frequentes';
 	@override List<dynamic> get encFaq => [
 		Translations$login$encLoginStep$encFaq$0$pt.internal(_root),
 		Translations$login$encLoginStep$encFaq$1$pt.internal(_root),
 		Translations$login$encLoginStep$encFaq$2$pt.internal(_root),
 	];
-	@override String get enterEncPassword => 'Para proteger seus dados, por favor, insira sua senha de criptografia:';
-	@override String get newToSaber => 'Novo no Saber? Basta inserir uma nova senha de criptografia.';
 	@override String get encPassword => 'senha de criptografia';
-	@override String get encFaqTitle => 'Perguntas frequentes';
 	@override String get wrongEncPassword => 'Falha na descriptografia com a senha fornecida. Por favor, tente inseri-la novamente.';
 	@override String get connectionFailed => 'Algo deu errado ao conectar ao servidor. Por favor, tente novamente mais tarde.';
 }
@@ -876,9 +900,9 @@ class Translations$login$ncLoginStep$loginFlow$pt extends Translations$login$ncL
 	final TranslationsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String get pleaseAuthorize => 'Por favor, autorize o Saber a acessar sua conta Nextcloud';
+	@override String get pleaseAuthorize => 'Por favor autorize o Saber para acessar sua conta Nextcloud';
+	@override String get browserDidntOpen => 'A página de login não abriu? Clicar aqui';
 	@override String get followPrompts => 'Por favor, siga as instruções na interface do Nextcloud';
-	@override String get browserDidntOpen => 'A página de login não abriu? Clique aqui';
 }
 
 // Path: login.encLoginStep.encFaq.0

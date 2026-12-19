@@ -172,6 +172,7 @@ class _Translations$profile$nl extends Translations$profile$en {
 	@override String get title => 'Mijn profiel';
 	@override String get logout => 'Uitloggen';
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => '${used} van ${total} in gebruik (${percent}%)';
+	@override String quotaUsageUncapped({required Object used}) => 'U gebruikt ${used}';
 	@override String get connectedTo => 'Verbonden met';
 	@override late final _Translations$profile$quickLinks$nl quickLinks = _Translations$profile$quickLinks$nl._(_root);
 	@override String get faqTitle => 'Vaak gevraagd';
@@ -181,7 +182,6 @@ class _Translations$profile$nl extends Translations$profile$en {
 		_Translations$profile$faq$2$nl._(_root),
 		_Translations$profile$faq$3$nl._(_root),
 	];
-	@override String quotaUsageUncapped({required Object used}) => 'Je gebruikt ${used}';
 }
 
 // Path: appInfo
@@ -382,11 +382,11 @@ class _Translations$home$sort$nl extends Translations$home$sort$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
-	@override String get sortBy => 'Sorteren op';
+	@override String get sortBy => 'Sorteer op';
 	@override String get nameAToZ => 'Naam (A-Z)';
-	@override String get nameZToA => 'Naam (A-Z)';
-	@override String get lastModifiedNewToOld => 'Geredigeerd (Nieuwste eerst)';
-	@override String get lastModifiedOldToNew => 'Geredigeerd (Oudste eerst)';
+	@override String get nameZToA => 'Naam (Z-A)';
+	@override String get lastModifiedNewToOld => 'Aangepast (nieuwste eerst)';
+	@override String get lastModifiedOldToNew => 'Aangepast (oudste eerst)';
 }
 
 // Path: home.layout
@@ -397,8 +397,8 @@ class _Translations$home$layout$nl extends Translations$home$layout$en {
 
 	// Translations
 	@override String get layout => 'Lay-out';
-	@override String get masonryGrid => 'Metselwerkraster';
-	@override String get simpleGrid => 'Eenvoudig raster';
+	@override String get masonryGrid => 'Masonry grid';
+	@override String get simpleGrid => 'Simpel grid';
 }
 
 // Path: sentry.consent
