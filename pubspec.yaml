@@ -104,7 +104,7 @@ dependencies:
 
   archive: ^4.0.3
 
-  flutter_sharing_intent: ^2.0.4
+  flutter_sharing_intent: ^3.0.0
 
   onyxsdk_pen:
     path: packages/onyxsdk_pen
