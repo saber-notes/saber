@@ -104,7 +104,7 @@ dependencies:
 
   archive: ^4.0.3
 
-  flutter_sharing_intent: ^2.0.4
+  flutter_sharing_intent: ^3.1.1
 
   onyxsdk_pen:
     path: packages/onyxsdk_pen
@@ -113,7 +113,7 @@ dependencies:
 
   path_drawing: ^1.0.1
 
-  printing: ^5.13.2
+  printing: ^5.16.0
 
   open_file: ^4.0.0
 
@@ -185,6 +185,10 @@ dev_dependencies:
   sentry_dart_plugin: ^3.1.1
 
 dependency_overrides:
+  # printing >=5.15 (the first with Swift Package Manager) asks for pdf ^3.13, which needs xml ^7.
+  # nextcloud 9 can't parse WebDAV responses with xml ^7.
+  pdf: 3.12.0
+
   # https://github.com/GregoryConrad/native_toolchain_rust/issues/103
   native_toolchain_rust:
     git:
