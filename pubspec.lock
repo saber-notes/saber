@@ -637,10 +637,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_sharing_intent
-      sha256: "16663db343f444236c15cc8223f4e9e4df2823e5a91f901fda0d46ae78d89287"
+      sha256: "0d1cce134788f632c06b7e6a2a72f1c8fcf1237a0497bb5e8813b05bf10754ee"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.4"
+    version: "3.0.0"
   flutter_speed_dial:
     dependency: "direct main"
     description:
