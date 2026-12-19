@@ -637,10 +637,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_sharing_intent
-      sha256: "45728bfca4753f635b38bde5a039e171a9fb2a24dd08e8d292418fc62703840b"
+      sha256: "0d1cce134788f632c06b7e6a2a72f1c8fcf1237a0497bb5e8813b05bf10754ee"
       url: "https://pub.dev"
     source: hosted
-    version: "3.1.1"
+    version: "3.0.0"
   flutter_speed_dial:
     dependency: "direct main"
     description:
@@ -1286,14 +1286,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.12.0"
-  pdf_widget_wrapper:
-    dependency: transitive
-    description:
-      name: pdf_widget_wrapper
-      sha256: c930860d987213a3d58c7ec3b7ecf8085c3897f773e8dc23da9cae60a5d6d0f5
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.4"
   pdfium_dart:
     dependency: transitive
     description:
@@ -1454,14 +1446,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.4"
-  printing:
-    dependency: "direct main"
-    description:
-      name: printing
-      sha256: "21401f203be8ae70852f471463e1d54b9bc875d7582fb800537bf15eb4534557"
-      url: "https://pub.dev"
-    source: hosted
-    version: "5.16.0"
   process:
     dependency: transitive
     description:
