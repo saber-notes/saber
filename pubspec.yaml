@@ -113,8 +113,6 @@ dependencies:
 
   path_drawing: ^1.0.1
 
-  printing: ^5.13.2
-
   open_file: ^4.0.0
 
   super_clipboard: ^0.10.0-dev.2
