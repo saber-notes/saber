@@ -9,7 +9,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   gtk
   irondash_engine_context
   open_file_linux
-  printing
   screen_retriever_linux
   sentry_flutter
   super_native_extensions
