@@ -105,7 +105,7 @@ settings:
     platform: Тип темы
     layoutSize: Размер макета
     customAccentColor: Свой цвет акцента
-    hyperlegibleFont:  Гиперразборчивый шрифт
+    hyperlegibleFont: Гиперразборчивый шрифт
     shouldCheckForUpdates: Автоматически проверять обновления Saber
     shouldAlwaysAlertForUpdates: Быстрые обновления
     allowInsecureConnections: Разрешить небезопасные соединения

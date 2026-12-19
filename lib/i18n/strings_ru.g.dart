@@ -73,7 +73,7 @@ class _Translations$home$ru extends Translations$home$en {
 	@override String get invalidFormat => 'Выбранный вами файл не поддерживается. Выберите файл .sbn, .sbn2, .sba или .pdf.';
 	@override String get noFiles => 'Файлов ещё нет';
 	@override String get noPreviewAvailable => 'Предварительный просмотр недоступен';
-	@override String get createNewNote => 'Нажмите кнопку «+» чтобы создать новую заметку';
+	@override String get createNewNote => 'Нажмите кнопку «+», чтобы создать новую заметку';
 	@override String get backFolder => 'Вернуться к предыдущей папке';
 	@override late final _Translations$home$newFolder$ru newFolder = _Translations$home$newFolder$ru._(_root);
 	@override late final _Translations$home$renameNote$ru renameNote = _Translations$home$renameNote$ru._(_root);
@@ -109,7 +109,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$themeModes$ru themeModes = _Translations$settings$themeModes$ru._(_root);
 	@override late final _Translations$settings$layoutSizes$ru layoutSizes = _Translations$settings$layoutSizes$ru._(_root);
 	@override late final _Translations$settings$accentColorPicker$ru accentColorPicker = _Translations$settings$accentColorPicker$ru._(_root);
-	@override String get systemLanguage => 'Язык системы';
+	@override String get systemLanguage => 'Автоматически';
 	@override List<String> get axisDirections => [
 		'Сверху',
 		'Справа',
@@ -131,7 +131,7 @@ class _Translations$logs$ru extends Translations$logs$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get logs => 'Жерналы';
+	@override String get logs => 'Журналы';
 	@override String get viewLogs => 'Просмотр журналов';
 	@override String get debuggingInfo => 'Журналы содержат информацию, полезную для отладки и разработки';
 	@override String get noLogs => 'Здесь нет журналов!';
@@ -191,7 +191,7 @@ class _Translations$appInfo$ru extends Translations$appInfo$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String licenseNotice({required Object buildYear}) => 'Saber  Copyright © 2022-${buildYear}  Adil Hanney\nЭта программа поставляется без каких-либо гарантий. Это бесплатное программное обеспечение, и вы можете распространять его при определенных условиях.';
+	@override String licenseNotice({required Object buildYear}) => 'Saber  Copyright © 2022-${buildYear}  Adil Hanney\nЭта программа поставляется без каких-либо гарантий. Это свободное программное обеспечение, и вы можете распространять его при определенных условиях.';
 	@override String get debug => 'ОТЛАДКА';
 	@override String get sponsorButton => 'Проспонсируйте меня или купите дополнительное пространство';
 	@override String get licenseButton => 'Просмотрите дополнительную информацию о лицензии';
@@ -232,7 +232,7 @@ class _Translations$editor$ru extends Translations$editor$en {
 	@override late final _Translations$editor$hud$ru hud = _Translations$editor$hud$ru._(_root);
 	@override String get pages => 'Листы';
 	@override String get untitled => 'Без названия';
-	@override String get needsToSaveBeforeExiting => 'Сохраните Ваши изменения… Вы можете безопасно выйти из редактора, когда это будет сделано';
+	@override String get needsToSaveBeforeExiting => 'Сохранение изменений… Вы можете безопасно выйти из редактора после его завершения';
 }
 
 // Path: home.tabs
@@ -242,7 +242,7 @@ class _Translations$home$tabs$ru extends Translations$home$tabs$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get home => 'Домашняя';
+	@override String get home => 'Главная';
 	@override String get browse => 'Обзор';
 	@override String get whiteboard => 'Чистый лист';
 	@override String get settings => 'Настройки';
@@ -311,7 +311,7 @@ class _Translations$home$renameNote$ru extends Translations$home$renameNote$en {
 	@override String get rename => 'Переименовать';
 	@override String get noteNameEmpty => 'Название заметки не может быть пустым';
 	@override String get noteNameExists => 'Заметка с таким названием уже существует';
-	@override String get noteNameForbiddenCharacters => 'Название заметки содержит запрёщенные символы';
+	@override String get noteNameForbiddenCharacters => 'Название заметки содержит запрещённые символы';
 	@override String get noteNameReserved => 'Название заметки зарезервировано';
 }
 
@@ -325,7 +325,7 @@ class _Translations$home$moveNote$ru extends Translations$home$moveNote$en {
 	@override String get moveNote => 'Переместить заметку';
 	@override String moveNotes({required Object n}) => 'Переместить ${n} заметок';
 	@override String moveName({required Object f}) => 'Переместить ${f}';
-	@override String get move => 'Перемещение';
+	@override String get move => 'Переместить';
 	@override String renamedTo({required Object newName}) => 'Заметка будет переименована в ${newName}';
 	@override String get multipleRenamedTo => 'Следующие заметки будут переименованы:';
 	@override String numberRenamedTo({required Object n}) => '${n} заметок будут переименованы, чтобы избежать конфликтов';
@@ -339,8 +339,8 @@ class _Translations$home$deleteNoteDialog$ru extends Translations$home$deleteNot
 
 	// Translations
 	@override String confirmDelete({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		one: 'Постоянно удалить выбранную заметку?',
-		other: 'Постоянно удалить выбранные заметки?',
+		one: 'Удалить выбранную заметку без возможности восстановления?',
+		other: 'Удалить выбранные заметки без возможности восстановления?',
 	);
 	@override String deleteNotes({required Object n}) => 'Удалить ${n} заметок';
 	@override String deleteName({required Object f}) => 'Удалить ${f}';
@@ -372,7 +372,7 @@ class _Translations$home$deleteFolder$ru extends Translations$home$deleteFolder$
 	@override String get deleteFolder => 'Удалить папку';
 	@override String deleteName({required Object f}) => 'Удалить ${f}';
 	@override String get delete => 'Удалить';
-	@override String get alsoDeleteContents => 'Также, удалить все заметки в этой папке';
+	@override String get alsoDeleteContents => 'Также удалить все заметки в этой папке';
 }
 
 // Path: home.sort
@@ -384,9 +384,9 @@ class _Translations$home$sort$ru extends Translations$home$sort$en {
 	// Translations
 	@override String get sortBy => 'Сортировать по';
 	@override String get nameAToZ => 'Имя (от А до Я)';
-	@override String get nameZToA => 'Имя (по алфавиту от А до Я)';
-	@override String get lastModifiedNewToOld => 'Отредактировано (Новое в начале)';
-	@override String get lastModifiedOldToNew => 'Отредактировано (По убыванию возраста)';
+	@override String get nameZToA => 'Имя (от Я до А)';
+	@override String get lastModifiedNewToOld => 'По дате изменения (сначала новые)';
+	@override String get lastModifiedOldToNew => 'По дате изменения (сначала старые)';
 }
 
 // Path: home.layout
@@ -439,7 +439,7 @@ class _Translations$settings$prefLabels$ru extends Translations$settings$prefLab
 	@override String get platform => 'Тип темы';
 	@override String get layoutSize => 'Размер макета';
 	@override String get customAccentColor => 'Свой цвет акцента';
-	@override String get hyperlegibleFont => 'Гипер разборчивый шрифт';
+	@override String get hyperlegibleFont => 'Гиперразборчивый шрифт';
 	@override String get shouldCheckForUpdates => 'Автоматически проверять обновления Saber';
 	@override String get shouldAlwaysAlertForUpdates => 'Быстрые обновления';
 	@override String get allowInsecureConnections => 'Разрешить небезопасные соединения';
@@ -472,7 +472,7 @@ class _Translations$settings$prefDescriptions$ru extends Translations$settings$p
 	// Translations
 	@override String get hyperlegibleFont => 'Шрифт Atkinson Hyperlegible повышает разборчивость для читателей с плохим зрением';
 	@override String get allowInsecureConnections => '(Не рекомендуется) Разрешить Saber подключаться к серверам с самоподписанными/ненадёжными сертификатами.';
-	@override String get preferGreyscale => 'Для e-ink экранов';
+	@override String get preferGreyscale => 'Для e-ink-экранов';
 	@override String get autoClearWhiteboardOnExit => 'Это будет синхронизировано с другими вашими устройствами';
 	@override String get disableEraserAfterUse => 'Автоматически переключается на перо после использования ластика';
 	@override String get maxImageSize => 'Большие изображения будут сжаты';
@@ -662,7 +662,7 @@ class _Translations$profile$faq$3$ru extends Translations$profile$faq$3$en {
 
 	// Translations
 	@override String get q => 'Как я могу удалить свою учётную запись?';
-	@override String get a => 'Нажмите кнопку "${_root.profile.quickLinks.deleteAccount}" выше и войдите в систему, если необходимо.\nЕсли вы используете официальный сервер Saber, ваша учётная запись будет удалена по истечении 1-недельного льготного периода. Вы можете связаться со мной по адресу adilhanney@disroot.org в течение этого периода, чтобы отменить удаление.\nЕсли вы используете сторонний сервер, то у вас может не быть возможности удалить свою учётную запись. Вам нужно будет ознакомиться с политикой конфиденциальности сервера, для получения дополнительной информации.';
+	@override String get a => 'Нажмите кнопку "${_root.profile.quickLinks.deleteAccount}" выше и войдите в систему, если необходимо.\nЕсли вы используете официальный сервер Saber, ваша учётная запись будет удалена по истечении 1-недельного льготного периода. Вы можете связаться со мной по адресу adilhanney@disroot.org в течение этого периода, чтобы отменить удаление.\nЕсли вы используете сторонний сервер, то у вас может не быть возможности удалить свою учётную запись. Вам нужно будет ознакомиться с политикой конфиденциальности сервера для получения дополнительной информации.';
 }
 
 // Path: editor.toolbar
@@ -696,7 +696,7 @@ class _Translations$editor$pens$ru extends Translations$editor$pens$en {
 	@override String get ballpointPen => 'Шариковая ручка';
 	@override String get highlighter => 'Маркер';
 	@override String get pencil => 'Карандаш';
-	@override String get shapePen => 'Вид ручки';
+	@override String get shapePen => 'Фигурная ручка';
 	@override String get laserPointer => 'Лазерная указка';
 }
 
@@ -869,7 +869,7 @@ class _Translations$sentry$consent$description$ru extends Translations$sentry$co
 	@override String get currentlyOn => 'Если вы отзовёте свое согласие, пожалуйста, перезапустите приложение, чтобы отключить отчёты об ошибках.';
 	@override TextSpan learnMoreInPrivacyPolicy({required InlineSpanBuilder link}) => TextSpan(children: [
 		const TextSpan(text: 'Узнайте больше в разделе '),
-		link('privacy policy'),
+		link('Политика конфиденциальности'),
 		const TextSpan(text: '.'),
 	]);
 }
@@ -977,11 +977,11 @@ class _Translations$editor$menu$bgPatterns$ru extends Translations$editor$menu$b
 	// Translations
 	@override String get none => 'Пустой';
 	@override String get college => 'Школьная тетрадь';
-	@override String get collegeRtl => 'Школьная тетрадь (Поворот)';
+	@override String get collegeRtl => 'Школьная тетрадь (поле справа)';
 	@override String get lined => 'Линии';
 	@override String get grid => 'Сетка';
 	@override String get dots => 'Точки';
-	@override String get staffs => 'Персональный';
+	@override String get staffs => 'Нотные станы';
 	@override String get tablature => 'Табулатура';
 	@override String get cornell => 'Корнелл';
 }
