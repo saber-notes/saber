@@ -497,12 +497,13 @@ class EditorState extends State<Editor> {
 
   int? onWhichPageIsFocalPoint(Offset focalPoint) {
     for (int i = 0; i < coreInfo.pages.length; ++i) {
-      if (coreInfo.pages[i].renderBox == null) continue;
+      final renderBox = coreInfo.pages[i].renderBox;
+      if (renderBox == null) continue;
+
       final pageBounds = Offset.zero & coreInfo.pages[i].size;
-      if (pageBounds.contains(
-        coreInfo.pages[i].renderBox!.globalToLocal(focalPoint),
-      ))
+      if (pageBounds.contains(renderBox.globalToLocal(focalPoint))) {
         return i;
+      }
     }
     return null;
   }
