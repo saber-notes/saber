@@ -33,9 +33,9 @@ class _MasonryFilesState extends State<MasonryFiles> {
     widget.selectedFiles.notifyListenersPlease();
   }
 
-  Widget itemBuilder(BuildContext context, int index) {
+  Widget? itemBuilder(BuildContext context, int index) {
     if (index >= widget.files.length) {
-      return const SizedBox.shrink();
+      return null;
     }
 
     final file = widget.files[index];
