@@ -14,8 +14,8 @@ home:
     whiteboard: Whiteboard
     settings: Einstellungen
   tooltips:
-    newNote: Notiz erstellen
-    showUpdateDialog: Update-Info einblenden
+    newNote: Neue Notiz
+    showUpdateDialog: Update-Hinweis anzeigen
     exportNote: Notiz exportieren
   create:
     newNote: Neue Notiz
@@ -24,23 +24,23 @@ home:
   invalidFormat: Das ausgewählte Dateiformat wird nicht unterstützt. Bitte wähle eine Datei mit dem Format sbn, sbn2, sba oder pdf.
   noFiles: Keine Dateien gefunden
   noPreviewAvailable: Keine Vorschau verfügbar
-  createNewNote: Drücke + für das Erstellen einer neuen Notiz
+  createNewNote: Tippe auf „+“, um eine neue Notiz zu erstellen
   backFolder: Zum vorherigen Ordner zurückkehren
   newFolder:
     newFolder: Neuer Ordner
     folderName: Ordnername
     create: Erstellen
-    folderNameEmpty: Bitte Ordnernamen hinzufügen
-    folderNameContainsSlash: Ordnername darf keine Schrägstrich enthalten
+    folderNameEmpty: Ordnername darf nicht leer sein
+    folderNameContainsSlash: Ordnername darf keinen Schrägstrich (/) enthalten
     folderNameExists: Ordner existiert bereits
   renameNote:
     renameNote: Notiz umbenennen
     noteName: Notizname
     rename: Umbenennen
     noteNameEmpty: Name der Notiz darf nicht leer sein
-    noteNameExists: Es existiert bereits eine Notiz mit dem Namen
-    noteNameForbiddenCharacters: Dateiname enthält unzulässige Zeichen
-    noteNameReserved: Dateiname bereits vergeben
+    noteNameExists: Eine Notiz mit diesem Namen existiert bereits
+    noteNameForbiddenCharacters: Name der Notiz enthält ungültige Zeichen
+    noteNameReserved: Name der Notiz ist bereits vergeben
   moveNote:
     moveNote: Notiz verschieben
     moveNotes: Verschiebe $n Notizen
@@ -51,12 +51,12 @@ home:
     numberRenamedTo: $n Notizen werden umbenannt, um Konfilkte zu vermeiden
   deleteNote: Notiz löschen
   deleteNoteDialog:
-    deleteNotes: Lösche $n Notizen
-    deleteName: Lösche $f
+    deleteNotes: $n Notizen löschen
+    deleteName: $f löschen
     confirmDelete:
-      one: Die ausgewählte Notiz für immer Löschen?
-      other: Die ausgewählte Notiz für immer Löschen?
-    delete: Lösche
+      one: Ausgewählte Notiz endgültig löschen?
+      other: Ausgewählte Notizen endgültig löschen?
+    delete: Löschen
   renameFolder:
     renameFolder: Ordner umbenennen
     folderName: Ordnername
@@ -73,12 +73,12 @@ home:
     sortBy: Sortieren nach
     nameAToZ: Name (A-Z)
     nameZToA: Name (Z-A)
-    lastModifiedNewToOld: Bearbeitet (Neueste zuerst)
-    lastModifiedOldToNew: Bearbeitet (Älteste zuerst)
+    lastModifiedNewToOld: Zuletzt bearbeitet (Neueste zuerst)
+    lastModifiedOldToNew: Zuletzt bearbeitet (Älteste zuerst)
   layout:
     layout: Layout
-    masonryGrid(OUTDATED): Mauerwerk-Raster
-    simpleGrid(OUTDATED): Einfaches Raster
+    masonryGrid: Versetztes Raster
+    simpleGrid: Einfaches Raster
 sentry:
   consent:
     title: Helfen, Saber zu verbessern?
@@ -231,6 +231,7 @@ profile:
   title: Mein Profil
   logout: Abmelden
   quotaUsage: Du verwendest $used von $total ($percent%)
+  quotaUsageUncapped: Du benutzt $used
   connectedTo: Verbunden mit
   quickLinks:
     serverHomepage: Server-Startseite
@@ -253,7 +254,6 @@ profile:
       Drücke oben den „@:profile.quickLinks.deleteAccount“-Button und melde dich gegebenenfalls an.
       Wenn du den offiziellen Saber-Server nutzt, wird dein Account automatisch nach einer Woche gelöscht. Du kannst mich während dieser Woche unter adilhanney@disroot.org kontaktieren um die Löschung rückgängig zu machen.
       Wenn du einen anderen Server nutzt, kann es sein, dass du deinen Account nicht löschen kannst: Für mehr Information kannst du in der Datenschutzbestimmung des Servers nachgucken.
-  quotaUsageUncapped(OUTDATED): Du verwendest $used
 appInfo:
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
@@ -291,8 +291,8 @@ editor:
     size: Dicke
   colors:
     colorPicker: Farbauswahl
-    customBrightnessHue: Custom $b $h
-    customHue: Custom $h
+    customBrightnessHue: Benutzerdefinierte $b $h
+    customHue: Benutzerdefinierter $h
     dark: dunkel
     light: hell
     black: Schwarz
@@ -306,7 +306,7 @@ editor:
     blue: Blau
     yellow: Gelb
     purple: Lila
-    pink: Pink
+    pink: Rosa
     orange: Orange
     pastelRed: Pastellfarbenes Rot
     pastelOrange: Pastellfarbenes Orange
@@ -336,7 +336,7 @@ editor:
     lineHeightDescription: Bestimmt ebenfalls die Textgröße der getippten Notizen
     lineThickness: Strichstärke
     lineThicknessDescription: Hintergrundstrichstärke
-    backgroundImageFit: Background image fit
+    backgroundImageFit: Hintergrundbild anpassen
     backgroundPattern: Hintergrundmuster
     import: Importieren
     watchServer: Halte nach Aktualisierungen auf dem Server Ausschau
@@ -353,7 +353,7 @@ editor:
       grid: Kariert
       dots: Gepunktet
       staffs: Notenpapier
-      tablature: Tablature
+      tablature: Tablatur
       cornell: Cornell-Stil
   photoPdfError:
     title: Fehler
@@ -377,4 +377,4 @@ editor:
     lockAxisAlignedPan: Verschieben auf Horizontale oder Vertikale beschränken
   pages: Seiten
   untitled: Unbenannt
-  needsToSaveBeforeExiting: Deine Änderungen werden noch gespeichert… Warte einen Moment, um Datenverluste zu vermeiden.
+  needsToSaveBeforeExiting: Änderungen werden noch gespeichert… Danach kannst du den Editor schließen

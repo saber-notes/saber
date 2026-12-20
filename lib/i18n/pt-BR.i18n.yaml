@@ -1,6 +1,6 @@
 common:
   done: Feito
-  continueBtn: Continue
+  continueBtn: Continuar
   cancel: Cancelar
 home:
   tabs:

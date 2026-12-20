@@ -55,7 +55,7 @@ class _Translations$common$pt_BR extends Translations$common$pt {
 
 	// Translations
 	@override String get done => 'Feito';
-	@override String get continueBtn => 'Continue';
+	@override String get continueBtn => 'Continuar';
 	@override String get cancel => 'Cancelar';
 }
 
@@ -374,7 +374,7 @@ class _Translations$home$deleteFolder$pt_BR extends Translations$home$deleteFold
 }
 
 // Path: home.sort
-class _Translations$home$sort$pt_BR extends Translations$home$sort$en {
+class _Translations$home$sort$pt_BR extends Translations$home$sort$pt {
 	_Translations$home$sort$pt_BR._(TranslationsPtBr root) : this._root = root, super.internal(root);
 
 	final TranslationsPtBr _root; // ignore: unused_field
@@ -388,7 +388,7 @@ class _Translations$home$sort$pt_BR extends Translations$home$sort$en {
 }
 
 // Path: home.layout
-class _Translations$home$layout$pt_BR extends Translations$home$layout$en {
+class _Translations$home$layout$pt_BR extends Translations$home$layout$pt {
 	_Translations$home$layout$pt_BR._(TranslationsPtBr root) : this._root = root, super.internal(root);
 
 	final TranslationsPtBr _root; // ignore: unused_field

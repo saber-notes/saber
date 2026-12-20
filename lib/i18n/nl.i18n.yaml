@@ -70,15 +70,15 @@ home:
     delete: Verwijder
     alsoDeleteContents: Notities in deze map ook verwijderen
   sort:
-    sortBy(OUTDATED): Sorteren op
-    nameAToZ(OUTDATED): Naam (A-Z)
-    nameZToA(OUTDATED): Naam (A-Z)
-    lastModifiedNewToOld(OUTDATED): Geredigeerd (Nieuwste eerst)
-    lastModifiedOldToNew(OUTDATED): Geredigeerd (Oudste eerst)
+    sortBy: Sorteer op
+    nameAToZ: Naam (A-Z)
+    nameZToA: Naam (Z-A)
+    lastModifiedNewToOld: Aangepast (nieuwste eerst)
+    lastModifiedOldToNew: Aangepast (oudste eerst)
   layout:
-    layout(OUTDATED): Lay-out
-    masonryGrid(OUTDATED): Metselwerkraster
-    simpleGrid(OUTDATED): Eenvoudig raster
+    layout: Lay-out
+    masonryGrid: Masonry grid
+    simpleGrid: Simpel grid
 sentry:
   consent:
     title: Help Saber verbeteren?
@@ -231,6 +231,7 @@ profile:
   title: Mijn profiel
   logout: Uitloggen
   quotaUsage: $used van $total in gebruik ($percent%)
+  quotaUsageUncapped: U gebruikt $used
   connectedTo: Verbonden met
   quickLinks:
     serverHomepage: Server thuispagina
@@ -253,7 +254,6 @@ profile:
       Tik op de knop "@:profile.quickLinks.deleteAccount" hierboven en log in indien nodig.
       Als je de officiële Saber-server gebruikt, wordt je account na een periode van 1 week verwijderd. Je kunt me in deze periode op adilhanney@disroot.org contacteren om de verwijdering te annuleren.
       Als je een server van derden gebruikt, is er mogelijk geen optie om je account te verwijderen: je moet het privacybeleid van de server raadplegen voor meer informatie.
-  quotaUsageUncapped(OUTDATED): Je gebruikt $used
 appInfo:
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney

@@ -73,7 +73,7 @@ class _Translations$home$de extends Translations$home$en {
 	@override String get invalidFormat => 'Das ausgewählte Dateiformat wird nicht unterstützt. Bitte wähle eine Datei mit dem Format sbn, sbn2, sba oder pdf.';
 	@override String get noFiles => 'Keine Dateien gefunden';
 	@override String get noPreviewAvailable => 'Keine Vorschau verfügbar';
-	@override String get createNewNote => 'Drücke + für das Erstellen einer neuen Notiz';
+	@override String get createNewNote => 'Tippe auf „+“, um eine neue Notiz zu erstellen';
 	@override String get backFolder => 'Zum vorherigen Ordner zurückkehren';
 	@override late final _Translations$home$newFolder$de newFolder = _Translations$home$newFolder$de._(_root);
 	@override late final _Translations$home$renameNote$de renameNote = _Translations$home$renameNote$de._(_root);
@@ -172,6 +172,7 @@ class _Translations$profile$de extends Translations$profile$en {
 	@override String get title => 'Mein Profil';
 	@override String get logout => 'Abmelden';
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => 'Du verwendest ${used} von ${total} (${percent}%)';
+	@override String quotaUsageUncapped({required Object used}) => 'Du benutzt ${used}';
 	@override String get connectedTo => 'Verbunden mit';
 	@override late final _Translations$profile$quickLinks$de quickLinks = _Translations$profile$quickLinks$de._(_root);
 	@override String get faqTitle => 'Häufig gestellte Fragen';
@@ -181,7 +182,6 @@ class _Translations$profile$de extends Translations$profile$en {
 		_Translations$profile$faq$2$de._(_root),
 		_Translations$profile$faq$3$de._(_root),
 	];
-	@override String quotaUsageUncapped({required Object used}) => 'Du verwendest ${used}';
 }
 
 // Path: appInfo
@@ -232,7 +232,7 @@ class _Translations$editor$de extends Translations$editor$en {
 	@override late final _Translations$editor$hud$de hud = _Translations$editor$hud$de._(_root);
 	@override String get pages => 'Seiten';
 	@override String get untitled => 'Unbenannt';
-	@override String get needsToSaveBeforeExiting => 'Deine Änderungen werden noch gespeichert… Warte einen Moment, um Datenverluste zu vermeiden.';
+	@override String get needsToSaveBeforeExiting => 'Änderungen werden noch gespeichert… Danach kannst du den Editor schließen';
 }
 
 // Path: home.tabs
@@ -268,8 +268,8 @@ class _Translations$home$tooltips$de extends Translations$home$tooltips$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get newNote => 'Notiz erstellen';
-	@override String get showUpdateDialog => 'Update-Info einblenden';
+	@override String get newNote => 'Neue Notiz';
+	@override String get showUpdateDialog => 'Update-Hinweis anzeigen';
 	@override String get exportNote => 'Notiz exportieren';
 }
 
@@ -294,8 +294,8 @@ class _Translations$home$newFolder$de extends Translations$home$newFolder$en {
 	@override String get newFolder => 'Neuer Ordner';
 	@override String get folderName => 'Ordnername';
 	@override String get create => 'Erstellen';
-	@override String get folderNameEmpty => 'Bitte Ordnernamen hinzufügen';
-	@override String get folderNameContainsSlash => 'Ordnername darf keine Schrägstrich enthalten';
+	@override String get folderNameEmpty => 'Ordnername darf nicht leer sein';
+	@override String get folderNameContainsSlash => 'Ordnername darf keinen Schrägstrich (/) enthalten';
 	@override String get folderNameExists => 'Ordner existiert bereits';
 }
 
@@ -310,9 +310,9 @@ class _Translations$home$renameNote$de extends Translations$home$renameNote$en {
 	@override String get noteName => 'Notizname';
 	@override String get rename => 'Umbenennen';
 	@override String get noteNameEmpty => 'Name der Notiz darf nicht leer sein';
-	@override String get noteNameExists => 'Es existiert bereits eine Notiz mit dem Namen';
-	@override String get noteNameForbiddenCharacters => 'Dateiname enthält unzulässige Zeichen';
-	@override String get noteNameReserved => 'Dateiname bereits vergeben';
+	@override String get noteNameExists => 'Eine Notiz mit diesem Namen existiert bereits';
+	@override String get noteNameForbiddenCharacters => 'Name der Notiz enthält ungültige Zeichen';
+	@override String get noteNameReserved => 'Name der Notiz ist bereits vergeben';
 }
 
 // Path: home.moveNote
@@ -338,13 +338,13 @@ class _Translations$home$deleteNoteDialog$de extends Translations$home$deleteNot
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String deleteNotes({required Object n}) => 'Lösche ${n} Notizen';
-	@override String deleteName({required Object f}) => 'Lösche ${f}';
+	@override String deleteNotes({required Object n}) => '${n} Notizen löschen';
+	@override String deleteName({required Object f}) => '${f} löschen';
 	@override String confirmDelete({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: 'Die ausgewählte Notiz für immer Löschen?',
-		other: 'Die ausgewählte Notiz für immer Löschen?',
+		one: 'Ausgewählte Notiz endgültig löschen?',
+		other: 'Ausgewählte Notizen endgültig löschen?',
 	);
-	@override String get delete => 'Lösche';
+	@override String get delete => 'Löschen';
 }
 
 // Path: home.renameFolder
@@ -385,8 +385,8 @@ class _Translations$home$sort$de extends Translations$home$sort$en {
 	@override String get sortBy => 'Sortieren nach';
 	@override String get nameAToZ => 'Name (A-Z)';
 	@override String get nameZToA => 'Name (Z-A)';
-	@override String get lastModifiedNewToOld => 'Bearbeitet (Neueste zuerst)';
-	@override String get lastModifiedOldToNew => 'Bearbeitet (Älteste zuerst)';
+	@override String get lastModifiedNewToOld => 'Zuletzt bearbeitet (Neueste zuerst)';
+	@override String get lastModifiedOldToNew => 'Zuletzt bearbeitet (Älteste zuerst)';
 }
 
 // Path: home.layout
@@ -397,7 +397,7 @@ class _Translations$home$layout$de extends Translations$home$layout$en {
 
 	// Translations
 	@override String get layout => 'Layout';
-	@override String get masonryGrid => 'Mauerwerk-Raster';
+	@override String get masonryGrid => 'Versetztes Raster';
 	@override String get simpleGrid => 'Einfaches Raster';
 }
 
@@ -718,8 +718,8 @@ class _Translations$editor$colors$de extends Translations$editor$colors$en {
 
 	// Translations
 	@override String get colorPicker => 'Farbauswahl';
-	@override String customBrightnessHue({required Object b, required Object h}) => 'Custom ${b} ${h}';
-	@override String customHue({required Object h}) => 'Custom ${h}';
+	@override String customBrightnessHue({required Object b, required Object h}) => 'Benutzerdefinierte ${b} ${h}';
+	@override String customHue({required Object h}) => 'Benutzerdefinierter ${h}';
 	@override String get dark => 'dunkel';
 	@override String get light => 'hell';
 	@override String get black => 'Schwarz';
@@ -733,7 +733,7 @@ class _Translations$editor$colors$de extends Translations$editor$colors$en {
 	@override String get blue => 'Blau';
 	@override String get yellow => 'Gelb';
 	@override String get purple => 'Lila';
-	@override String get pink => 'Pink';
+	@override String get pink => 'Rosa';
 	@override String get orange => 'Orange';
 	@override String get pastelRed => 'Pastellfarbenes Rot';
 	@override String get pastelOrange => 'Pastellfarbenes Orange';
@@ -787,7 +787,7 @@ class _Translations$editor$menu$de extends Translations$editor$menu$en {
 	@override String get lineHeightDescription => 'Bestimmt ebenfalls die Textgröße der getippten Notizen';
 	@override String get lineThickness => 'Strichstärke';
 	@override String get lineThicknessDescription => 'Hintergrundstrichstärke';
-	@override String get backgroundImageFit => 'Background image fit';
+	@override String get backgroundImageFit => 'Hintergrundbild anpassen';
 	@override String get backgroundPattern => 'Hintergrundmuster';
 	@override String get import => 'Importieren';
 	@override String get watchServer => 'Halte nach Aktualisierungen auf dem Server Ausschau';
@@ -982,6 +982,6 @@ class _Translations$editor$menu$bgPatterns$de extends Translations$editor$menu$b
 	@override String get grid => 'Kariert';
 	@override String get dots => 'Gepunktet';
 	@override String get staffs => 'Notenpapier';
-	@override String get tablature => 'Tablature';
+	@override String get tablature => 'Tablatur';
 	@override String get cornell => 'Cornell-Stil';
 }

@@ -13,7 +13,6 @@ import 'package:onyxsdk_pen/onyxsdk_pen.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_to_regexp/path_to_regexp.dart';
 import 'package:pdfrx/pdfrx.dart';
-import 'package:printing/printing.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -99,9 +98,6 @@ Future<void> appRunner(List<String> args) async {
     stows.url.waitUntilRead(),
     stows.allowInsecureConnections.waitUntilRead(),
     PencilShader.init(),
-    Printing.info().then((info) {
-      Editor.canRasterPdf = info.canRaster;
-    }),
     OnyxSdkPenArea.init(),
   ]);
 
@@ -327,7 +323,7 @@ class const App({super.key}) extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  StreamSubscription? _intentDataStreamSubscription;
+  StreamSubscription? _sharingIntentSubscription;
 
   @override
   void initState() {
@@ -337,22 +333,17 @@ class _AppState extends State<App> {
 
   void setupSharingIntent() {
     if (Platform.isAndroid || Platform.isIOS) {
-      // for files opened while the app is closed
-      FlutterSharingIntent.instance.getInitialSharing().then((
-        List<SharedFile> files,
-      ) {
-        for (final file in files) {
-          App.openFile(file);
-        }
-      });
-
-      // for files opened while the app is open
-      final stream = FlutterSharingIntent.instance.getMediaStream();
-      _intentDataStreamSubscription = stream.listen((List<SharedFile> files) {
-        for (final file in files) {
-          App.openFile(file);
-        }
-      });
+      final stream = FlutterSharingIntent.instance.sharedFiles;
+      _sharingIntentSubscription = stream.listen(
+        (files) {
+          for (final file in files) {
+            App.openFile(file);
+          }
+        },
+        onError: (Object e, StackTrace st) {
+          App.log.warning('setupSharingIntent: Stream error: $e', e, st);
+        },
+      );
     }
   }
 
@@ -363,7 +354,7 @@ class _AppState extends State<App> {
 
   @override
   void dispose() {
-    _intentDataStreamSubscription?.cancel();
+    _sharingIntentSubscription?.cancel();
     super.dispose();
   }
 }

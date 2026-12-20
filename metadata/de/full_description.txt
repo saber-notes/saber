@@ -1,0 +1,17 @@
+Saber ist die Notiz-App, die fürs Schreiben von Hand entwickelt wurde.
+
+Sie ist so einfach und intuitiv wie möglich gestaltet und bietet dennoch einzigartige Funktionen, die du wirklich nutzt. Außerdem ist Saber auf all deinen Geräten – egal ob groß oder klein – verfügbar und synchronisiert deine Notizen nahtlos zwischen ihnen.
+
+Besonders praktisch: Im Dark Mode kann Saber deine Notizen invertieren. So schreibst du mit weißer Tinte auf schwarzem Hintergrund – das schont die Augen bei wenig Licht, zum Beispiel wenn im Unterricht das Licht ausgeschaltet wird.
+Auch Bilder und PDFs werden invertiert, sodass du digitale Arbeitsblätter oder Lehrbücher ganz unkompliziert weiterverwenden kannst.
+
+Mit einem Zwei-Passwort-System schützt Saber deine Notizen vor jedem fremden Zugriff – selbst vor jemandem, der die volle Kontrolle über den Server hat. Du kannst deine Notizen sicher auf dem offiziellen Saber-Server, einem anderen Server oder sogar deinem eigenen speichern!
+
+Die App ist vollständig Open Source, sodass jeder den Quellcode einsehen und genau nachvollziehen kann, was sie tut und wie sie mit deinen Daten umgeht. Viele andere Notiz-Apps sind Closed Source und proprietär – wie sie im Inneren funktionieren, bleibt für die Öffentlichkeit ein Rätsel.
+
+Da ich selbst Mathematik studiere, war das Markieren mehrzeiliger Gleichungen in anderen Apps für mich immer lästig: Sobald sich Striche überlappten, änderte der Textmarker die Farbe. Ein weiteres Problem war, dass manche Apps den Textmarker über den Text legten, sodass dieser verblasste und schwer lesbar wurde.
+Der Textmarker von Saber kennt diese Probleme nicht. Dank Canvas-Compositing werden Markierungen genauso sauber wie auf echtem Papier – oder sogar noch besser – dargestellt: Überlappungen werden korrekt verarbeitet und die Farbe bleibt gleichmäßig.
+
+Saber bietet alles, um deine Notizen übersichtlich zu organisieren. Erstelle nach Herzenslust Ordner in Ordnern in Ordnern – ganz ohne Begrenzung für verschachtelte Unterordner. Und selbst wenn eine Notiz tief in einem Unterordner versteckt ist, kommst du problemlos daran, denn deine zuletzt verwendeten Notizen sind immer direkt auf dem Startbildschirm griffbereit.
+
+Entdecke eine völlig neue Art, deine Gedanken festzuhalten und zu ordnen. Ob im Studium, im Beruf oder für kreative Projekte – Saber ist dein verlässlicher Begleiter fürs digitale Schreiben von Hand. Lade die App jetzt herunter und lass deinen Ideen freien Lauf!

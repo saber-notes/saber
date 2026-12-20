@@ -4,7 +4,7 @@ common:
   cancel: Отмена
 home:
   tabs:
-    home: Домашняя
+    home: Главная
     browse: Обзор
     whiteboard: Чистый лист
     settings: Настройки
@@ -24,7 +24,7 @@ home:
   invalidFormat: Выбранный вами файл не поддерживается. Выберите файл .sbn, .sbn2, .sba или .pdf.
   noFiles: Файлов ещё нет
   noPreviewAvailable: Предварительный просмотр недоступен
-  createNewNote: Нажмите кнопку «+» чтобы создать новую заметку
+  createNewNote: Нажмите кнопку «+», чтобы создать новую заметку
   backFolder: Вернуться к предыдущей папке
   newFolder:
     newFolder: Новая папка
@@ -39,21 +39,21 @@ home:
     rename: Переименовать
     noteNameEmpty: Название заметки не может быть пустым
     noteNameExists: Заметка с таким названием уже существует
-    noteNameForbiddenCharacters: Название заметки содержит запрёщенные символы
+    noteNameForbiddenCharacters: Название заметки содержит запрещённые символы
     noteNameReserved: Название заметки зарезервировано
   moveNote:
     moveNote: Переместить заметку
     moveNotes: Переместить $n заметок
     moveName: Переместить $f
-    move: Перемещение
+    move: Переместить
     renamedTo: Заметка будет переименована в $newName
     multipleRenamedTo: "Следующие заметки будут переименованы:"
     numberRenamedTo: $n заметок будут переименованы, чтобы избежать конфликтов
   deleteNote: Удалить заметку
   deleteNoteDialog:
     confirmDelete(OUTDATED):
-      one(OUTDATED): Постоянно удалить выбранную заметку?
-      other(OUTDATED): Постоянно удалить выбранные заметки?
+      one(OUTDATED): Удалить выбранную заметку без возможности восстановления?
+      other(OUTDATED): Удалить выбранные заметки без возможности восстановления?
     deleteNotes(OUTDATED): Удалить $n заметок
     deleteName(OUTDATED): Удалить $f
     delete(OUTDATED): Удалить
@@ -68,13 +68,13 @@ home:
     deleteFolder: Удалить папку
     deleteName: Удалить $f
     delete: Удалить
-    alsoDeleteContents: Также, удалить все заметки в этой папке
+    alsoDeleteContents: Также удалить все заметки в этой папке
   sort:
     sortBy(OUTDATED): Сортировать по
     nameAToZ(OUTDATED): Имя (от А до Я)
-    nameZToA(OUTDATED): Имя (по алфавиту от А до Я)
-    lastModifiedNewToOld(OUTDATED): Отредактировано (Новое в начале)
-    lastModifiedOldToNew(OUTDATED): Отредактировано (По убыванию возраста)
+    nameZToA(OUTDATED): Имя (от Я до А)
+    lastModifiedNewToOld(OUTDATED): По дате изменения (сначала новые)
+    lastModifiedOldToNew(OUTDATED): По дате изменения (сначала старые)
   layout:
     layout(OUTDATED): Макет
     masonryGrid(OUTDATED): Сетка в стиле кладки
@@ -87,7 +87,7 @@ sentry:
       scope: В отчётах может содержаться информация об ошибке и вашем устройстве. Я приложил все усилия, чтобы отфильтровать личные данные, но некоторые из них могут остаться.
       currentlyOff: Если вы дадите согласие, то после перезапуска приложения будут включены отчёты об ошибках.
       currentlyOn: Если вы отзовёте свое согласие, пожалуйста, перезапустите приложение, чтобы отключить отчёты об ошибках.
-      learnMoreInPrivacyPolicy(rich): Узнайте больше в разделе ${link(privacy policy)}.
+      learnMoreInPrivacyPolicy(rich): Узнайте больше в разделе ${link(Политика конфиденциальности)}.
     answers:
       yes: Да
       no: Нет
@@ -105,7 +105,7 @@ settings:
     platform: Тип темы
     layoutSize: Размер макета
     customAccentColor: Свой цвет акцента
-    hyperlegibleFont: Гипер разборчивый шрифт
+    hyperlegibleFont: Гиперразборчивый шрифт
     shouldCheckForUpdates: Автоматически проверять обновления Saber
     shouldAlwaysAlertForUpdates: Быстрые обновления
     allowInsecureConnections: Разрешить небезопасные соединения
@@ -130,7 +130,7 @@ settings:
   prefDescriptions:
     hyperlegibleFont: Шрифт Atkinson Hyperlegible повышает разборчивость для читателей с плохим зрением
     allowInsecureConnections: (Не рекомендуется) Разрешить Saber подключаться к серверам с самоподписанными/ненадёжными сертификатами.
-    preferGreyscale: Для e-ink экранов
+    preferGreyscale: Для e-ink-экранов
     autoClearWhiteboardOnExit: Это будет синхронизировано с другими вашими устройствами
     disableEraserAfterUse: Автоматически переключается на перо после использования ластика
     maxImageSize: Большие изображения будут сжаты
@@ -160,7 +160,7 @@ settings:
     tablet: Планшет
   accentColorPicker:
     pickAColor: Выбери цвет
-  systemLanguage: Язык системы
+  systemLanguage: Автоматически
   axisDirections:
   - Сверху
   - Справа
@@ -180,7 +180,7 @@ settings:
   autosaveDisabled: Никогда
   shapeRecognitionDisabled: Никогда
 logs:
-  logs: Жерналы
+  logs: Журналы
   viewLogs: Просмотр журналов
   debuggingInfo: Журналы содержат информацию, полезную для отладки и разработки
   noLogs: Здесь нет журналов!
@@ -251,12 +251,12 @@ profile:
     a: |-
       Нажмите кнопку "@:profile.quickLinks.deleteAccount" выше и войдите в систему, если необходимо.
       Если вы используете официальный сервер Saber, ваша учётная запись будет удалена по истечении 1-недельного льготного периода. Вы можете связаться со мной по адресу adilhanney@disroot.org в течение этого периода, чтобы отменить удаление.
-      Если вы используете сторонний сервер, то у вас может не быть возможности удалить свою учётную запись. Вам нужно будет ознакомиться с политикой конфиденциальности сервера, для получения дополнительной информации.
+      Если вы используете сторонний сервер, то у вас может не быть возможности удалить свою учётную запись. Вам нужно будет ознакомиться с политикой конфиденциальности сервера для получения дополнительной информации.
   quotaUsageUncapped(OUTDATED): Вы используете $used
 appInfo:
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
-    Эта программа поставляется без каких-либо гарантий. Это бесплатное программное обеспечение, и вы можете распространять его при определенных условиях.
+    Эта программа поставляется без каких-либо гарантий. Это свободное программное обеспечение, и вы можете распространять его при определенных условиях.
   debug: ОТЛАДКА
   sponsorButton: Проспонсируйте меня или купите дополнительное пространство
   licenseButton: Просмотрите дополнительную информацию о лицензии
@@ -284,7 +284,7 @@ editor:
     ballpointPen: Шариковая ручка
     highlighter: Маркер
     pencil: Карандаш
-    shapePen: Вид ручки
+    shapePen: Фигурная ручка
     laserPointer: Лазерная указка
   penOptions:
     size: Размер
@@ -347,11 +347,11 @@ editor:
     bgPatterns:
       none: Пустой
       college: Школьная тетрадь
-      collegeRtl: Школьная тетрадь (Поворот)
+      collegeRtl: Школьная тетрадь (поле справа)
       lined: Линии
       grid: Сетка
       dots: Точки
-      staffs: Персональный
+      staffs: Нотные станы
       tablature: Табулатура
       cornell: Корнелл
   photoPdfError:
@@ -376,4 +376,4 @@ editor:
     lockAxisAlignedPan: Блокировать панораму по горизонтали или вертикали
   pages: Листы
   untitled: Без названия
-  needsToSaveBeforeExiting: Сохраните Ваши изменения… Вы можете безопасно выйти из редактора, когда это будет сделано
+  needsToSaveBeforeExiting: Сохранение изменений… Вы можете безопасно выйти из редактора после его завершения
