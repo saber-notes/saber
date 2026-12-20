@@ -27,7 +27,6 @@ import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/components/theming/saber_theme.dart';
-import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
@@ -35,6 +34,7 @@ import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/recent_colors.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -1131,56 +1131,6 @@ class EditorState extends State<Editor> {
     return FileManager.validateFilename(newName);
   }
 
-  void updateColorBar(Color color) {
-    if (stows.recentColorsDontSavePresets.value) {
-      if (ColorBar.colorPresets.any(
-        (colorPreset) => colorPreset.color == color,
-      )) {
-        return;
-      }
-    }
-
-    final newColorString = color.toARGB32().toString();
-
-    // migrate from old pref format
-    if (stows.recentColorsChronological.value.length !=
-        stows.recentColorsPositioned.value.length) {
-      log.info(
-        'MIGRATING recentColors: ${stows.recentColorsChronological.value.length} vs ${stows.recentColorsPositioned.value.length}',
-      );
-      stows.recentColorsChronological.value = List.of(
-        stows.recentColorsPositioned.value,
-      );
-    }
-
-    if (stows.pinnedColors.value.contains(newColorString)) {
-      // do nothing, color is already pinned
-    } else if (stows.recentColorsPositioned.value.contains(newColorString)) {
-      // if it's already a recent color, move it to the top
-      stows.recentColorsChronological.value.remove(newColorString);
-      stows.recentColorsChronological.value.add(newColorString);
-      stows.recentColorsChronological.notifyListeners();
-    } else {
-      if (stows.recentColorsPositioned.value.length >=
-          stows.recentColorsLength.value) {
-        // if full, replace the oldest color with the new one
-        final removedColorString = stows.recentColorsChronological.value
-            .removeAt(0);
-        stows.recentColorsChronological.value.add(newColorString);
-        final int removedColorPosition = stows.recentColorsPositioned.value
-            .indexOf(removedColorString);
-        stows.recentColorsPositioned.value[removedColorPosition] =
-            newColorString;
-      } else {
-        // if not full, add the new color to the end
-        stows.recentColorsChronological.value.add(newColorString);
-        stows.recentColorsPositioned.value.insert(0, newColorString);
-      }
-      stows.recentColorsChronological.notifyListeners();
-      stows.recentColorsPositioned.notifyListeners();
-    }
-  }
-
   /// Prompts the user to pick photos from their device.
   /// Returns the number of photos picked.
   ///
@@ -1625,7 +1575,7 @@ class EditorState extends State<Editor> {
           },
           setColor: (color) {
             setState(() {
-              updateColorBar(color);
+              RecentColors.onUsed(color);
 
               if (currentTool is Highlighter) {
                 (currentTool as Highlighter).color = color.withAlpha(
