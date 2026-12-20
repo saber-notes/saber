@@ -303,7 +303,7 @@ class const App({super.key}) extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  StreamSubscription? _intentDataStreamSubscription;
+  StreamSubscription? _sharingIntentSubscription;
 
   @override
   void initState() {
@@ -313,22 +313,17 @@ class _AppState extends State<App> {
 
   void setupSharingIntent() {
     if (Platform.isAndroid || Platform.isIOS) {
-      // for files opened while the app is closed
-      FlutterSharingIntent.instance.getInitialSharing().then((
-        List<SharedFile> files,
-      ) {
-        for (final file in files) {
-          App.openFile(file);
-        }
-      });
-
-      // for files opened while the app is open
-      final stream = FlutterSharingIntent.instance.getMediaStream();
-      _intentDataStreamSubscription = stream.listen((List<SharedFile> files) {
-        for (final file in files) {
-          App.openFile(file);
-        }
-      });
+      final stream = FlutterSharingIntent.instance.sharedFiles;
+      _sharingIntentSubscription = stream.listen(
+        (files) {
+          for (final file in files) {
+            App.openFile(file);
+          }
+        },
+        onError: (Object e, StackTrace st) {
+          App.log.warning('setupSharingIntent: Stream error: $e', e, st);
+        },
+      );
     }
   }
 
@@ -339,7 +334,7 @@ class _AppState extends State<App> {
 
   @override
   void dispose() {
-    _intentDataStreamSubscription?.cancel();
+    _sharingIntentSubscription?.cancel();
     super.dispose();
   }
 }
