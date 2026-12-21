@@ -41,4 +41,18 @@ abstract class RecentColors {
       stows.recentColorsPositioned.notifyListeners();
     }
   }
+
+  /// Removes the oldest color
+  static String _pop() {
+    final removed = stows.recentColorsChronological.value.removeAt(0);
+    stows.recentColorsPositioned.value.remove(removed);
+    return removed;
+  }
+
+  /// Truncates the recent colors lists to [length].
+  static void truncate(int length) {
+    while (stows.recentColorsPositioned.value.length > length) {
+      _pop();
+    }
+  }
 }

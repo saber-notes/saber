@@ -9,6 +9,7 @@ import 'package:saber/components/home/home_layout_button.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
 import 'package:saber/data/codecs/base64_codec.dart';
+import 'package:saber/data/editor/recent_colors.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/quota.dart';
 import 'package:saber/data/sentry/sentry_consent.dart';
@@ -29,12 +30,7 @@ final stows = Stows();
 class Stows {
   new() {
     recentColorsLength.addListener(() {
-      // truncate if needed
-      while (recentColorsLength.value < recentColorsPositioned.value.length) {
-        // remove oldest color
-        final removed = recentColorsChronological.value.removeAt(0);
-        recentColorsPositioned.value.remove(removed);
-      }
+      RecentColors.truncate(recentColorsLength.value);
     });
   }
 

@@ -21,14 +21,14 @@ void main() {
     stows.recentColorsLength.value = 5;
   });
 
-  group('RecentColors.onUsed', () {
-    String str(Color color) => color.toARGB32().toString();
-    const red = Color(0xFFFF0000);
-    const green = Color(0xFF00FF00);
-    const blue = Color(0xFF0000FF);
-    const black = Color(0xFF000000);
-    const white = Color(0xFFFFFFFF);
+  String str(Color color) => color.toARGB32().toString();
+  const red = Color(0xFFFF0000);
+  const green = Color(0xFF00FF00);
+  const blue = Color(0xFF0000FF);
+  const black = Color(0xFF000000);
+  const white = Color(0xFFFFFFFF);
 
+  group('RecentColors.onUsed', () {
     test('adds to the front of positioned and end of chronological', () {
       stows.recentColorsPositioned.value = ['hello'];
       stows.recentColorsChronological.value = ['hello'];
@@ -99,19 +99,36 @@ void main() {
       expect(stows.recentColorsPositioned.value, [str(color)]);
       expect(stows.recentColorsChronological.value, [str(color)]);
     });
+  });
 
-    test('truncates when recentColorsLength is decreased', () {
+  group('RecentColors.truncate', () {
+    test('truncates to length, respecting chronological order', () {
       RecentColors.onUsed(red);
       RecentColors.onUsed(blue);
       RecentColors.onUsed(green);
+      RecentColors.onUsed(white);
+      RecentColors.onUsed(black);
+      RecentColors.onUsed(red);
+      expect(stows.recentColorsPositioned.value.length, 5);
 
-      expect(stows.recentColorsPositioned.value.length, 3);
+      RecentColors.truncate(2);
+      expect(stows.recentColorsPositioned.value, [str(black), str(red)]);
+      expect(stows.recentColorsChronological.value, [str(black), str(red)]);
+    });
 
-      stows.recentColorsLength.value = 1;
+    test('does nothing if already length', () {
+      RecentColors.onUsed(red);
+      RecentColors.onUsed(blue);
+      RecentColors.onUsed(green);
+      RecentColors.onUsed(white);
+      RecentColors.onUsed(black);
+      expect(stows.recentColorsPositioned.value.length, 5);
 
-      // the oldest colors should be removed
-      expect(stows.recentColorsPositioned.value, [str(green)]);
-      expect(stows.recentColorsChronological.value, [str(green)]);
+      RecentColors.truncate(5);
+      expect(stows.recentColorsPositioned.value.length, 5);
+
+      RecentColors.truncate(100);
+      expect(stows.recentColorsPositioned.value.length, 5);
     });
   });
 }
