@@ -132,29 +132,15 @@ class ColorBar extends StatefulWidget {
 
   /// Returns whether the color is now pinned.
   static bool toggleColorPinned(String colorString) {
+    final color = Color(int.parse(colorString));
     if (stows.pinnedColors.value.contains(colorString)) {
       stows.pinnedColors.value.remove(colorString);
-      stows.recentColorsChronological.value.remove(colorString);
-      stows.recentColorsPositioned.value.remove(colorString);
-      if (stows.recentColorsChronological.value.length >=
-          stows.recentColorsLength.value) {
-        // if full, replace oldest
-        final oldestColor = stows.recentColorsChronological.value.removeAt(0);
-        stows.recentColorsChronological.value.add(colorString);
-        final int oldestColorPosition = stows.recentColorsPositioned.value
-            .indexOf(oldestColor);
-        stows.recentColorsPositioned.value[oldestColorPosition] = colorString;
-      } else {
-        // not full, add to end
-        stows.recentColorsChronological.value.add(colorString);
-        stows.recentColorsPositioned.value.insert(0, colorString);
-      }
+      stows.recentColors.save(color);
       return false;
     } else {
       // add to pinned and remove from recent colors
       stows.pinnedColors.value.add(colorString);
-      stows.recentColorsChronological.value.remove(colorString);
-      stows.recentColorsPositioned.value.remove(colorString);
+      stows.recentColors.remove(color);
       return true;
     }
   }
@@ -201,7 +187,7 @@ class _ColorBarState extends State<ColorBar> {
       const ColorOptionSeparatorIcon(icon: Icons.history),
 
       // recent colors
-      for (final colorString in stows.recentColorsPositioned.value.reversed)
+      for (final colorString in stows.recentColors.positioned.value.reversed)
         ColorOption(
           isSelected:
               widget.currentColor?.withAlpha(255).toARGB32() ==
@@ -226,8 +212,8 @@ class _ColorBarState extends State<ColorBar> {
       for (
         int i = 0;
         i <
-            stows.recentColorsLength.value -
-                stows.recentColorsPositioned.value.length;
+            stows.recentColors.maxLength.value -
+                stows.recentColors.positioned.value.length;
         ++i
       )
         ColorOption(

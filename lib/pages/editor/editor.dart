@@ -34,7 +34,6 @@ import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/page.dart';
-import 'package:saber/data/editor/recent_colors.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -1575,7 +1574,7 @@ class EditorState extends State<Editor> {
           },
           setColor: (color) {
             setState(() {
-              RecentColors.onUsed(color);
+              stows.recentColors.save(color);
 
               if (currentTool is Highlighter) {
                 (currentTool as Highlighter).color = color.withAlpha(

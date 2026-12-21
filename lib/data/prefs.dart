@@ -29,8 +29,8 @@ final stows = Stows();
 
 class Stows {
   new() {
-    recentColorsLength.addListener(() {
-      RecentColors.truncate(recentColorsLength.value);
+    recentColors.maxLength.addListener(() {
+      recentColors.truncate(recentColors.maxLength.value);
     });
   }
 
@@ -205,29 +205,28 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
-  final recentColorsChronological = PlainStow(
-    'recentColorsChronological',
-    <String>[],
-    volatile: !_isOnMainIsolate,
+  final recentColors = RecentColors(
+    chronological: PlainStow(
+      'recentColorsChronological',
+      <String>[],
+      volatile: !_isOnMainIsolate,
+    ),
+    positioned: PlainStow(
+      'recentColorsPositioned',
+      <String>[],
+      volatile: !_isOnMainIsolate,
+    ),
+    dontSavePresets: PlainStow(
+      'dontSavePresetColors',
+      false,
+      volatile: !_isOnMainIsolate,
+    ),
+    maxLength: PlainStow('recentColorsLength', 5, volatile: !_isOnMainIsolate),
   );
-  final recentColorsPositioned = PlainStow(
-    'recentColorsPositioned',
-    <String>[],
-    volatile: !_isOnMainIsolate,
-  );
+
   final pinnedColors = PlainStow(
     'pinnedColors',
     <String>[],
-    volatile: !_isOnMainIsolate,
-  );
-  final recentColorsDontSavePresets = PlainStow(
-    'dontSavePresetColors',
-    false,
-    volatile: !_isOnMainIsolate,
-  );
-  final recentColorsLength = PlainStow(
-    'recentColorsLength',
-    5,
     volatile: !_isOnMainIsolate,
   );
 
