@@ -146,6 +146,97 @@ void main() {
       expect(recentColors.positioned.value.length, 5);
     });
   });
+
+  group('RecentColors.remove', () {
+    test('pops the first position', () {
+      final recentColors = _newRecentColors();
+      recentColors.save(red);
+      recentColors.save(green);
+      recentColors.save(blue);
+      recentColors.save(white);
+      recentColors.save(black);
+      expect(recentColors.chronological.value, [
+        str(red),
+        str(green),
+        str(blue),
+        str(white),
+        str(black),
+      ]);
+      expect(recentColors.positioned.value, [
+        str(black),
+        str(white),
+        str(blue),
+        str(green),
+        str(red),
+      ]);
+
+      recentColors.remove(black);
+      expect(recentColors.chronological.value, [
+        str(red),
+        str(green),
+        str(blue),
+        str(white),
+        // black removed
+      ]);
+      expect(recentColors.positioned.value, [
+        // black removed
+        str(white),
+        str(blue),
+        str(green),
+        str(red),
+      ]);
+    });
+
+    test('swaps with the first position for other positions', () {
+      final recentColors = _newRecentColors();
+      recentColors.save(red);
+      recentColors.save(green);
+      recentColors.save(blue);
+      recentColors.save(white);
+      recentColors.save(black);
+      expect(recentColors.chronological.value, [
+        str(red),
+        str(green),
+        str(blue),
+        str(white),
+        str(black),
+      ]);
+      expect(recentColors.positioned.value, [
+        str(black),
+        str(white),
+        str(blue),
+        str(green),
+        str(red),
+      ]);
+
+      recentColors.remove(green);
+      expect(recentColors.chronological.value, [
+        str(red),
+        // green removed
+        str(blue),
+        str(white),
+        str(black),
+      ]);
+      expect(recentColors.positioned.value, [
+        str(white),
+        str(blue),
+        str(black), // replacing green
+        str(red),
+      ]);
+    });
+
+    test('does nothing for an absent color', () {
+      final recentColors = _newRecentColors();
+
+      recentColors.save(red);
+      expect(recentColors.chronological.value, [str(red)]);
+      expect(recentColors.positioned.value, [str(red)]);
+
+      recentColors.remove(blue);
+      expect(recentColors.chronological.value, [str(red)]);
+      expect(recentColors.positioned.value, [str(red)]);
+    });
+  });
 }
 
 RecentColors _newRecentColors() => RecentColors(

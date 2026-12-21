@@ -54,9 +54,16 @@ class const RecentColors({
   /// Remove a color from the recent colors.
   void remove(Color color) {
     final colorString = color.toARGB32().toString();
-
     chronological.value.remove(colorString);
-    positioned.value.remove(colorString);
+
+    // Swap-remove with first to preserve positions of other colors.
+    final position = positioned.value.indexOf(colorString);
+    if (position != -1) {
+      if (position != 0) {
+        positioned.value[position] = positioned.value[0];
+      }
+      positioned.value.removeAt(0);
+    }
 
     chronological.notifyListeners();
     positioned.notifyListeners();
