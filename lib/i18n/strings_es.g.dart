@@ -448,6 +448,7 @@ class _Translations$settings$prefLabels$es extends Translations$settings$prefLab
 	@override String get maxImageSize => 'Tamaño máximo de la imagen';
 	@override String get autoClearWhiteboardOnExit => 'Borrar la pizarra después de salir de la aplicación';
 	@override String get disableEraserAfterUse => 'Desactivar automáticamente la goma de borrar';
+	@override String get palmRejection => 'Ignorar la palma al usar un bolígrafo';
 	@override String get hideFingerDrawingToggle => 'Ocultar la opción para activar/desactivar la escritura con el dedo';
 	@override String get autoDisableFingerDrawingWhenStylusDetected => 'Desactivar dibujo con el dedo automáticamente';
 	@override String get editorPromptRename => 'Solicitarte cambiar el nombre de nuevas notas';
@@ -473,6 +474,7 @@ class _Translations$settings$prefDescriptions$es extends Translations$settings$p
 	@override String get preferGreyscale => 'Para pantallas con tinta electrónica';
 	@override String get autoClearWhiteboardOnExit => 'Aún se sincronizará con tus otros dispositivos';
 	@override String get disableEraserAfterUse => 'Volver automáticamente al bolígrafo tras usar la goma';
+	@override String get palmRejection => 'Los toques de la mano no moverán la página ni cortarán tus trazos';
 	@override String get maxImageSize => 'Las imágenes más grandes que este valor serán comprimidas';
 	@override late final _Translations$settings$prefDescriptions$hideFingerDrawing$es hideFingerDrawing = _Translations$settings$prefDescriptions$hideFingerDrawing$es._(_root);
 	@override String get autoDisableFingerDrawingWhenStylusDetected => 'Desactivar dibujar con el dedo cuando hay un bolígrafo detectado';

@@ -366,6 +366,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   icon: FontAwesomeIcons.eraser,
                   pref: stows.disableEraserAfterUse,
                 ),
+                SettingsSwitch(
+                  title: t.settings.prefLabels.palmRejection,
+                  subtitle: t.settings.prefDescriptions.palmRejection,
+                  icon: Icons.do_not_touch,
+                  pref: stows.palmRejection,
+                ),
                 ValueListenableBuilder(
                   valueListenable: stows.hideFingerDrawingToggle,
                   builder: (context, _, _) {

@@ -102,6 +102,11 @@ class EditorHistory {
     return _past.lastOrNull == _lastSaved;
   }
 
+  /// Removes the last history item without adding it to the redo stack,
+  /// e.g. because it was made by a rejected palm touch.
+  /// Whether redo is possible is left for the caller to restore.
+  Historic discardLastChange() => _past.removeLast();
+
   /// Removes the last history item due to a rejected stroke.
   /// This does essentially the opposite of [recordChange].
   Historic? removeAccidentalStroke() {

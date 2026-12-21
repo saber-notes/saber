@@ -698,6 +698,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Auto-disable the eraser'
 	String get disableEraserAfterUse => 'Auto-disable the eraser';
 
+	/// en: 'Ignore your palm while using a stylus'
+	String get palmRejection => 'Ignore your palm while using a stylus';
+
 	/// en: 'Hide the finger drawing toggle'
 	String get hideFingerDrawingToggle => 'Hide the finger drawing toggle';
 
@@ -754,6 +757,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'Automatically switches back to the pen after using the eraser'
 	String get disableEraserAfterUse => 'Automatically switches back to the pen after using the eraser';
+
+	/// en: 'Touches from your hand won't move the page or interrupt your writing'
+	String get palmRejection => 'Touches from your hand won\'t move the page or interrupt your writing';
 
 	/// en: 'Larger images will be compressed'
 	String get maxImageSize => 'Larger images will be compressed';

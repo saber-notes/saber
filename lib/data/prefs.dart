@@ -195,6 +195,11 @@ class Stows {
     false,
     volatile: !_isOnMainIsolate,
   );
+  final palmRejection = PlainStow(
+    'palmRejection',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
   final hideFingerDrawingToggle = PlainStow(
     'hideFingerDrawingToggle',
     false,
