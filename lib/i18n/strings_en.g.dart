@@ -304,6 +304,13 @@ class Translations$editor$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Go to page'
+	String get goToPage => 'Go to page';
+
+	/// en: 'Page number'
+	String get pageNumber => 'Page number';
+
 	late final Translations$editor$toolbar$en toolbar = Translations$editor$toolbar$en.internal(_root);
 	late final Translations$editor$pens$en pens = Translations$editor$pens$en.internal(_root);
 	late final Translations$editor$penOptions$en penOptions = Translations$editor$penOptions$en.internal(_root);
