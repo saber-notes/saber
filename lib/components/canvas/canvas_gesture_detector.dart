@@ -603,6 +603,54 @@ class _PagesBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // globalNoteViewPreset = 0 (vertical), 1 (two-page view)
+    final int globalNoteViewPreset;
+    if (stows.twoPageHorizontal.value) {
+      globalNoteViewPreset = 1;
+    } else {
+      globalNoteViewPreset = 0;
+    }
+
+    if (globalNoteViewPreset == 1) {
+      // globalNoteViewPreset == 1: pages in rows of two, next row goes under
+      // rowCount: page count divided by 2, rounded up (an odd count ends with a half row)
+      int rowCount = (pages.length / 2).ceil();
+      if (rowCount == 0) rowCount = 1;
+
+      // rowUnpacker: builds one row, left page = row * 2, right page = row * 2 + 1
+      Widget rowUnpacker(int row) {
+        final int leftIndex = row * 2;
+        final int rightIndex = leftIndex + 1;
+
+        Widget left = const SizedBox();
+        if (leftIndex < pages.length) {
+          pages[leftIndex].isRendered = true;
+          left = pageBuilder(context, leftIndex);
+        }
+
+        Widget right = const SizedBox();
+        if (rightIndex < pages.length) {
+          pages[rightIndex].isRendered = true;
+          right = pageBuilder(context, rightIndex);
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: left),
+            Expanded(child: right),
+          ],
+        );
+      }
+
+      final List<Widget> rows = [];
+      for (int row = 0; row < rowCount; row++) {
+        rows.add(rowUnpacker(row));
+        rows.add(const SizedBox.square(dimension: Editor.gapBetweenPages));
+      }
+      return Column(children: rows);
+    }
+
     final List<Widget> children = [
       const SizedBox.square(dimension: Editor.gapBetweenPages),
       const SizedBox.square(dimension: Editor.gapBetweenPages),

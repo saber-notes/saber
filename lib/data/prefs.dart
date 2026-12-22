@@ -186,6 +186,12 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  final twoPageHorizontal = PlainStow(
+    'twoPageHorizontal',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+
   final disableEraserAfterUse = PlainStow(
     'disableEraserAfterUse',
     false,

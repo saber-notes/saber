@@ -115,6 +115,7 @@ settings:
     preferGreyscale: Prefer greyscale colors
     maxImageSize: Maximum image size
     autoClearWhiteboardOnExit: Auto-clear the whiteboard
+    twoPageHorizontal: 2-page horizontal
     disableEraserAfterUse: Auto-disable the eraser
     hideFingerDrawingToggle: Hide the finger drawing toggle
     autoDisableFingerDrawingWhenStylusDetected: Auto-disable finger drawing
