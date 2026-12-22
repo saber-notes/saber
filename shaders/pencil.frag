@@ -8,6 +8,9 @@
 /// Pencil color, represented as a vec3 of RGB values between 0 and 1.
 uniform vec3 uColor;
 
+/// Opacity multiplier between 0 and 1, lower for shading strokes.
+uniform float uOpacity;
+
 /// Output color at a given pixel.
 /// Represented as a vec4 of RGBA values between 0 and 1.
 out vec4 fragColor;
@@ -143,6 +146,6 @@ void main() {
     float noise = NOISE(fragCoord * vec2(freq, freq * 0.5)) * 0.5 + 0.5;
 
     // Opacity limited to 0.7 to look more like a pencil stroke
-    float opacity = easeInOutQuad(noise) * 0.7;
+    float opacity = easeInOutQuad(noise) * 0.7 * uOpacity;
     fragColor = vec4(uColor * opacity, opacity);
 }

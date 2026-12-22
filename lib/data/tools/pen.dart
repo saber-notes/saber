@@ -79,8 +79,9 @@ class Pen extends Tool {
     Offset position,
     EditorPage page,
     int pageIndex,
-    double? pressure,
-  ) {
+    double? pressure, {
+    double tilt = 0,
+  }) {
     currentStroke = Stroke(
       color: color,
       pressureEnabled: pressureEnabled,
@@ -89,10 +90,11 @@ class Pen extends Tool {
       page: page,
       toolId: toolId,
     );
-    onDragUpdate(position, pressure);
+    onDragUpdate(position, pressure, tilt: tilt);
   }
 
-  void onDragUpdate(Offset position, double? pressure) {
+  /// [tilt] is ignored except by [Pencil].
+  void onDragUpdate(Offset position, double? pressure, {double tilt = 0}) {
     currentStroke?.addPoint(position, pressure);
   }
 

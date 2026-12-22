@@ -167,6 +167,11 @@ class Stows {
     true,
     volatile: !_isOnMainIsolate,
   );
+  final shadeWithTilt = PlainStow(
+    'shadeWithTilt',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
 
   final printPageIndicators = PlainStow(
     'printPageIndicators',

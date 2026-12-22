@@ -48,9 +48,11 @@ class CanvasGestureDetector extends StatefulWidget {
   final ValueChanged<ScaleUpdateDetails> onDrawUpdate;
   final ValueChanged<ScaleEndDetails> onDrawEnd;
 
-  /// Called when the pressure of the stylus changes.
+  /// Called when the pressure or tilt of the stylus changes.
   /// The [pressure] value is normalized into a range of 0 to 1.
-  final void Function(PointerDeviceKind kind, double? pressure)
+  /// The [tilt] is in radians, from 0 (perpendicular to the screen)
+  /// to pi/2 (flat against the screen), and is 0 for non-stylus pointers.
+  final void Function(PointerDeviceKind kind, double? pressure, double tilt)
   updatePointerData;
   final VoidCallback onHovering;
   final VoidCallback onHoveringEnd;
@@ -429,7 +431,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
     } else {
       pressure = null;
     }
-    widget.updatePointerData(event.kind, pressure);
+    widget.updatePointerData(event.kind, pressure, isStylus ? event.tilt : 0);
 
     if (isStylus &&
         stows.autoDisableFingerDrawingWhenStylusDetected.value &&
@@ -465,7 +467,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
   }
 
   void _listenerPointerUpEvent(PointerEvent event) {
-    widget.updatePointerData(event.kind, null);
+    widget.updatePointerData(event.kind, null, 0);
     if (stylusButtonWasPressed) {
       stylusButtonWasPressed = false;
       widget.onStylusButtonChanged(false);

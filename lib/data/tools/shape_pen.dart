@@ -47,7 +47,7 @@ class ShapePen extends Pen {
   }
 
   @override
-  void onDragUpdate(Offset position, double? pressure) {
+  void onDragUpdate(Offset position, double? pressure, {double tilt = 0}) {
     super.onDragUpdate(position, pressure);
 
     final isPreviewEnabled = debounceDuration < const Duration(hours: 1);

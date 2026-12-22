@@ -519,6 +519,7 @@ class EditorState extends State<Editor> {
   int? dragPageIndex;
   PointerDeviceKind? currentPointerKind;
   double? currentPressure;
+  double currentTilt = 0;
   bool isDrawGesture(ScaleStartDetails details) {
     if (coreInfo.readOnly) return false;
 
@@ -572,6 +573,7 @@ class EditorState extends State<Editor> {
         page,
         dragPageIndex!,
         currentPressure,
+        tilt: currentTilt,
       );
     } else if (currentTool is Eraser) {
       for (final stroke in (currentTool as Eraser).checkForOverlappingStrokes(
@@ -615,7 +617,11 @@ class EditorState extends State<Editor> {
     Offset offset = position - previousPosition;
 
     if (currentTool is Pen) {
-      (currentTool as Pen).onDragUpdate(position, currentPressure);
+      (currentTool as Pen).onDragUpdate(
+        position,
+        currentPressure,
+        tilt: currentTilt,
+      );
       page.redrawStrokes();
     } else if (currentTool is Eraser) {
       for (final stroke in (currentTool as Eraser).checkForOverlappingStrokes(
@@ -838,9 +844,15 @@ class EditorState extends State<Editor> {
     });
   }
 
-  void updatePointerData(PointerDeviceKind kind, double? pressure) {
+  void updatePointerData(
+    PointerDeviceKind kind,
+    double? pressure,
+    double tilt,
+  ) {
     currentPointerKind = kind;
     currentPressure = pressure;
+    // Other pointers (e.g. a resting palm) must not reset the stylus tilt
+    if (kind == .stylus || kind == .invertedStylus) currentTilt = tilt;
   }
 
   void onHovering() {
