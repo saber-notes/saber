@@ -11,6 +11,7 @@ import 'package:nextcloud/webdav.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/nextcloud/errors.dart';
 import 'package:saber/data/nextcloud/nextcloud_client_extension.dart';
+import 'package:saber/data/nextcloud/sync_network.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/pages/editor/editor.dart';
 import 'package:worker_manager/worker_manager.dart';
@@ -32,6 +33,8 @@ class const SaberSyncInterface()
 
   @override
   Future<List<SaberSyncFile>> findLocalChanges() async {
+    if (!await SyncNetwork.isSyncAllowed()) return const [];
+
     for (var tries = 0; tries < 10 && remoteFiles.isEmpty; ++tries) {
       // Wait for [findRemoteChanges] to populate [remoteFiles]
       await Future.delayed(const Duration(milliseconds: 200));
@@ -42,6 +45,7 @@ class const SaberSyncInterface()
       recursive: true,
     )) {
       if (localFile is! File) continue;
+      if (!await SyncNetwork.isSyncAllowed()) return const [];
 
       final syncFile = await getSyncFileFromLocalFile(localFile);
 
@@ -65,6 +69,7 @@ class const SaberSyncInterface()
   Future<List<SaberSyncFile>> findRemoteChanges() async {
     final client = SaberSyncInterface.client;
     if (client == null) return const [];
+    if (!await SyncNetwork.isSyncAllowed()) return const [];
 
     remoteFiles = await findRemoteFiles();
     if (remoteFiles.isEmpty) return const [];
@@ -167,6 +172,10 @@ class const SaberSyncInterface()
 
   @override
   Future<Uint8List> downloadRemoteFile(SaberSyncFile file) async {
+    if (!await SyncNetwork.isSyncAllowed()) {
+      throw const SyncNotAllowedOnNetwork();
+    }
+
     if (file.localFile.path.endsWith(NextcloudClientExtension.configFileName)) {
       // Config file changed
       try {
@@ -286,6 +295,10 @@ class const SaberSyncInterface()
     // ignore: avoid_renaming_method_parameters
     Uint8List encryptedBytes,
   ) async {
+    if (!await SyncNetwork.isSyncAllowed()) {
+      throw const SyncNotAllowedOnNetwork();
+    }
+
     DateTime lastModified;
     try {
       lastModified = file.localFile.lastModifiedSync();
