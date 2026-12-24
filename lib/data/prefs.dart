@@ -9,6 +9,7 @@ import 'package:saber/components/home/home_layout_button.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
 import 'package:saber/data/codecs/base64_codec.dart';
+import 'package:saber/data/editor/recent_colors.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/quota.dart';
 import 'package:saber/data/sentry/sentry_consent.dart';
@@ -28,13 +29,8 @@ final stows = Stows();
 
 class Stows {
   new() {
-    recentColorsLength.addListener(() {
-      // truncate if needed
-      while (recentColorsLength.value < recentColorsPositioned.value.length) {
-        // remove oldest color
-        final removed = recentColorsChronological.value.removeAt(0);
-        recentColorsPositioned.value.remove(removed);
-      }
+    recentColors.maxLength.addListener(() {
+      recentColors.truncate(recentColors.maxLength.value);
     });
   }
 
@@ -214,29 +210,28 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
-  final recentColorsChronological = PlainStow(
-    'recentColorsChronological',
-    <String>[],
-    volatile: !_isOnMainIsolate,
+  final recentColors = RecentColors(
+    chronological: PlainStow(
+      'recentColorsChronological',
+      <String>[],
+      volatile: !_isOnMainIsolate,
+    ),
+    positioned: PlainStow(
+      'recentColorsPositioned',
+      <String>[],
+      volatile: !_isOnMainIsolate,
+    ),
+    dontSavePresets: PlainStow(
+      'dontSavePresetColors',
+      false,
+      volatile: !_isOnMainIsolate,
+    ),
+    maxLength: PlainStow('recentColorsLength', 5, volatile: !_isOnMainIsolate),
   );
-  final recentColorsPositioned = PlainStow(
-    'recentColorsPositioned',
-    <String>[],
-    volatile: !_isOnMainIsolate,
-  );
+
   final pinnedColors = PlainStow(
     'pinnedColors',
     <String>[],
-    volatile: !_isOnMainIsolate,
-  );
-  final recentColorsDontSavePresets = PlainStow(
-    'dontSavePresetColors',
-    false,
-    volatile: !_isOnMainIsolate,
-  );
-  final recentColorsLength = PlainStow(
-    'recentColorsLength',
-    5,
     volatile: !_isOnMainIsolate,
   );
 

@@ -1,11 +1,22 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:stow_plain/stow_plain.dart';
 
-abstract class RecentColors {
-  /// Saves a color in the recent colors stows.
-  static void onUsed(Color color) {
-    if (stows.recentColorsDontSavePresets.value) {
+class const RecentColors({
+  /// Recent colors ordered by usage:
+  /// the oldest color is first / newest color is last.
+  required final PlainStow<List<String>> chronological,
+
+  /// Recent colors in reverse display order.
+  /// When full, a new color takes the slot of an older color.
+  required final PlainStow<List<String>> positioned,
+  required final PlainStow<bool> dontSavePresets,
+  required final PlainStow<int> maxLength,
+}) {
+  /// Saves a recent color.
+  void save(Color color) {
+    if (dontSavePresets.value) {
       // Only save custom colors, not the presets
       if (ColorBar.colorPresets.any((preset) => preset.color == color)) {
         return;
@@ -16,29 +27,59 @@ abstract class RecentColors {
 
     if (stows.pinnedColors.value.contains(newColorString)) {
       // do nothing, color is already pinned
-    } else if (stows.recentColorsPositioned.value.contains(newColorString)) {
+    } else if (positioned.value.contains(newColorString)) {
       // if it's already a recent color, move it to the top
-      stows.recentColorsChronological.value.remove(newColorString);
-      stows.recentColorsChronological.value.add(newColorString);
-      stows.recentColorsChronological.notifyListeners();
+      chronological.value.remove(newColorString);
+      chronological.value.add(newColorString);
+      chronological.notifyListeners();
     } else {
-      if (stows.recentColorsPositioned.value.length >=
-          stows.recentColorsLength.value) {
+      if (positioned.value.length >= maxLength.value) {
         // if full, replace the oldest color with the new one
-        final removedColorString = stows.recentColorsChronological.value
-            .removeAt(0);
-        stows.recentColorsChronological.value.add(newColorString);
-        final int removedColorPosition = stows.recentColorsPositioned.value
-            .indexOf(removedColorString);
-        stows.recentColorsPositioned.value[removedColorPosition] =
-            newColorString;
+        final removedColorString = chronological.value.removeAt(0);
+        chronological.value.add(newColorString);
+        final removedColorPosition = positioned.value.indexOf(
+          removedColorString,
+        );
+        positioned.value[removedColorPosition] = newColorString;
       } else {
         // if not full, add the new color to the end
-        stows.recentColorsChronological.value.add(newColorString);
-        stows.recentColorsPositioned.value.insert(0, newColorString);
+        chronological.value.add(newColorString);
+        positioned.value.insert(0, newColorString);
       }
-      stows.recentColorsChronological.notifyListeners();
-      stows.recentColorsPositioned.notifyListeners();
+      chronological.notifyListeners();
+      positioned.notifyListeners();
+    }
+  }
+
+  /// Remove a color from the recent colors.
+  void remove(Color color) {
+    final colorString = color.toARGB32().toString();
+    chronological.value.remove(colorString);
+
+    // Swap-remove with first to preserve positions of other colors.
+    final position = positioned.value.indexOf(colorString);
+    if (position != -1) {
+      if (position != 0) {
+        positioned.value[position] = positioned.value[0];
+      }
+      positioned.value.removeAt(0);
+    }
+
+    chronological.notifyListeners();
+    positioned.notifyListeners();
+  }
+
+  /// Removes the oldest color
+  String _pop() {
+    final removed = chronological.value.removeAt(0);
+    positioned.value.remove(removed);
+    return removed;
+  }
+
+  /// Truncates the recent colors lists to [length].
+  void truncate(int length) {
+    while (positioned.value.length > length) {
+      _pop();
     }
   }
 }
