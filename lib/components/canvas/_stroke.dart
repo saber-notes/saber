@@ -16,6 +16,10 @@ import 'package:sbn/tool_id.dart';
 class Stroke {
   static final log = Logger('Stroke');
 
+  /// Optional stable identifier used by workers sync merge/tombstones.
+  /// Stored under JSON key `id` only when non-null to keep `.sbn2` backwards-compatible.
+  String? id;
+
   @visibleForTesting
   @protected
   final List<PointVector> points = [];
@@ -63,6 +67,7 @@ class Stroke {
   }
 
   new({
+    this.id,
     required this.color,
     required this.pressureEnabled,
     required this.options,
@@ -142,6 +147,7 @@ class Stroke {
     }
 
     return Stroke(
+      id: json['id'] is String ? json['id'] as String : null,
       color: color,
       pressureEnabled: pressureEnabled,
       options: options,
@@ -153,6 +159,7 @@ class Stroke {
   Map<String, dynamic> toJson() {
     // these json keys should not be the same as the ones in [StrokeOptions.toJson]
     return {
+      if (id != null) 'id': id,
       'shape': null,
       'p': points
           .where((point) => point.isFinite)
@@ -401,6 +408,7 @@ class Stroke {
   }
 
   Stroke copy() => Stroke(
+    id: id,
     color: color,
     pressureEnabled: pressureEnabled,
     options: options.copyWith(),

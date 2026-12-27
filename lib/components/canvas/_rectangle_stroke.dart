@@ -9,6 +9,7 @@ class RectangleStroke extends Stroke {
   Rect rect;
 
   new({
+    super.id,
     required super.color,
     required super.pressureEnabled,
     required super.options,
@@ -44,6 +45,7 @@ class RectangleStroke extends Stroke {
     }
 
     return RectangleStroke(
+      id: json['id'] is String ? json['id'] as String : null,
       color: color,
       pressureEnabled: json['pe'] ?? Stroke.defaultPressureEnabled,
       options: StrokeOptions.fromJson(json),
@@ -61,6 +63,7 @@ class RectangleStroke extends Stroke {
   @override
   Map<String, dynamic> toJson() {
     return {
+      if (id != null) 'id': id,
       'shape': 'rect',
       'i': pageIndex,
       'rl': rect.left,
@@ -157,6 +160,7 @@ class RectangleStroke extends Stroke {
 
   @override
   RectangleStroke copy() => RectangleStroke(
+    id: id,
     color: color,
     pressureEnabled: pressureEnabled,
     options: options.copyWith(),

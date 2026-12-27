@@ -12,6 +12,7 @@ class CircleStroke extends Stroke {
   double radius;
 
   new({
+    super.id,
     required super.color,
     required super.pressureEnabled,
     required super.options,
@@ -48,6 +49,7 @@ class CircleStroke extends Stroke {
     }
 
     return CircleStroke(
+      id: json['id'] is String ? json['id'] as String : null,
       color: color,
       pressureEnabled: json['pe'] ?? Stroke.defaultPressureEnabled,
       options: StrokeOptions.fromJson(json),
@@ -61,6 +63,7 @@ class CircleStroke extends Stroke {
   @override
   Map<String, dynamic> toJson() {
     return {
+      if (id != null) 'id': id,
       'shape': 'circle',
       'i': pageIndex,
       'cx': center.dx,
@@ -142,6 +145,7 @@ class CircleStroke extends Stroke {
 
   @override
   CircleStroke copy() => CircleStroke(
+    id: id,
     color: color,
     pressureEnabled: pressureEnabled,
     options: options.copyWith(),
