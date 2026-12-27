@@ -1,8 +1,15 @@
+import {
+  downloadStreamFromDrive,
+  findFileInFolder,
+  getDriveAccessToken,
+  isDriveConfigured,
+} from '../drive';
 import type { AuthenticatedDevice, Env } from '../types';
 
 interface NoteCheckRow {
   note_id: string;
   storage_tier: 'r2' | 'r2_and_drive' | 'drive' | 'deleted';
+  drive_file_id: string | null;
 }
 
 interface AssetLookupRow {
@@ -152,7 +159,9 @@ export async function handleGetAsset(
     return Response.json({ error: 'Invalid noteId or assetKey' }, { status: 400 });
   }
 
-  const note = await env.DB.prepare('SELECT note_id, storage_tier FROM notes WHERE note_id = ? LIMIT 1')
+  const note = await env.DB.prepare(
+    'SELECT note_id, storage_tier, drive_file_id FROM notes WHERE note_id = ? LIMIT 1',
+  )
     .bind(noteId)
     .first<NoteCheckRow>();
 
@@ -171,23 +180,59 @@ export async function handleGetAsset(
   }
 
   const r2Object = await env.NOTES_BUCKET.get(asset.r2_key);
-  if (!r2Object) {
-    return Response.json(
-      {
-        error: 'Asset not in hot storage',
-        storageTier: note.storage_tier,
-      },
-      { status: 404 },
-    );
+  if (r2Object) {
+    const headers = new Headers();
+    r2Object.writeHttpMetadata(headers);
+    headers.set('etag', r2Object.httpEtag);
+    headers.set('X-Content-SHA256', asset.sha256);
+    headers.set('X-Storage-Source', 'r2');
+
+    return new Response(r2Object.body, {
+      status: 200,
+      headers,
+    });
   }
 
-  const headers = new Headers();
-  r2Object.writeHttpMetadata(headers);
-  headers.set('etag', r2Object.httpEtag);
-  headers.set('X-Content-SHA256', asset.sha256);
+  // R2 cache miss: fall back to Google Drive when archived (Phase 3).
+  if (
+    note.storage_tier !== 'deleted' &&
+    note.drive_file_id &&
+    isDriveConfigured(env)
+  ) {
+    try {
+      const accessToken = await getDriveAccessToken(env);
+      const driveFile = await findFileInFolder(accessToken, assetKey, note.drive_file_id);
+      if (driveFile) {
+        const driveRes = await downloadStreamFromDrive(accessToken, driveFile.id);
+        if (driveRes.ok && driveRes.body) {
+          const headers = new Headers();
+          headers.set(
+            'Content-Type',
+            driveRes.headers.get('Content-Type') ?? 'application/octet-stream',
+          );
+          headers.set('X-Content-SHA256', asset.sha256);
+          headers.set('X-Storage-Source', 'drive');
+          return new Response(driveRes.body, {
+            status: 200,
+            headers,
+          });
+        }
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`Drive fallback failed for ${noteId}/${assetKey}:`, message);
+      return Response.json(
+        { error: 'Failed to retrieve asset from Google Drive' },
+        { status: 502 },
+      );
+    }
+  }
 
-  return new Response(r2Object.body, {
-    status: 200,
-    headers,
-  });
+  return Response.json(
+    {
+      error: 'Asset not in hot storage',
+      storageTier: note.storage_tier,
+    },
+    { status: 404 },
+  );
 }

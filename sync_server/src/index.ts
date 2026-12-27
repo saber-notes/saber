@@ -1,3 +1,4 @@
+import { runNightlyArchive } from './archive';
 import { authenticateDevice } from './auth';
 import { handleGetAsset, handlePutAsset } from './routes/assets';
 import {
@@ -110,5 +111,13 @@ export default {
     }
 
     return Response.json({ error: 'Not Found' }, { status: 404 });
+  },
+
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env,
+    ctx: ExecutionContext,
+  ): Promise<void> {
+    ctx.waitUntil(runNightlyArchive(env));
   },
 } satisfies ExportedHandler<Env>;
