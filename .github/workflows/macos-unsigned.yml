@@ -1,0 +1,51 @@
+name: Build macOS (Unsigned)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-macos-unsigned:
+    name: Build unsigned macOS app
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcode-select -p
+          xcodebuild -runFirstLaunch
+
+      - name: Setup Flutter
+        uses: adil192/setup-flutter-submodule@v3
+        with:
+          flutter-path: submodules/flutter
+          cache-flutter: false
+          cache-pub: false
+          no-save-caches: true
+
+      - name: Disable Flutter CLI animations
+        run: flutter config --no-cli-animations
+
+      - name: Build unsigned macOS app
+        run: |
+          flutter build macos \
+            --dart-define=FLAVOR="Direct" \
+            --dart-define=APP_STORE="" \
+            --dart-define=UPDATE_CHECK="false"
+
+      - name: Compress macOS app
+        run: |
+          pushd build/macos/Build/Products/Release
+          zip -r Saber-macOS-unsigned.app.zip Saber.app
+          popd
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Saber-macOS-Unsigned
+          path: build/macos/Build/Products/Release/Saber-macOS-unsigned.app.zip
