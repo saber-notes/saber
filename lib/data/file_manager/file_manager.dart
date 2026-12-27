@@ -15,6 +15,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:saber/data/workers_sync/workers_sync_service.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 import 'package:saver_gallery/saver_gallery.dart';
@@ -264,7 +265,10 @@ class FileManager {
 
     void afterWrite() {
       broadcastFileWrite(FileOperationType.write, filePath);
-      if (alsoUpload) syncer.uploader.enqueueRel(filePath);
+      if (alsoUpload) {
+        syncer.uploader.enqueueRel(filePath);
+        WorkersSyncService.instance.onLocalWrite(filePath);
+      }
       if (filePath.endsWith(Editor.extension)) {
         _removeReferences(
           '${filePath.substring(0, filePath.length - Editor.extension.length)}'
@@ -374,6 +378,7 @@ class FileManager {
     String toPath, {
     bool replaceExistingFile = false,
     bool alsoMoveAssets = true,
+    bool alsoUpload = true,
   }) async {
     fromPath = _sanitisePath(fromPath);
     toPath = _sanitisePath(toPath);
@@ -401,8 +406,11 @@ class FileManager {
       log.warning('Tried to move non-existent file from $fromPath to $toPath');
     }
 
-    syncer.uploader.enqueueRel(fromPath);
-    syncer.uploader.enqueueRel(toPath);
+    if (alsoUpload) {
+      syncer.uploader.enqueueRel(fromPath);
+      syncer.uploader.enqueueRel(toPath);
+      WorkersSyncService.instance.onLocalMove(fromPath, toPath);
+    }
 
     _renameReferences(fromPath, toPath);
     broadcastFileWrite(FileOperationType.delete, fromPath);
@@ -432,6 +440,7 @@ class FileManager {
             '$fromPath.$assetNumber',
             '$toPath.$assetNumber',
             replaceExistingFile: replaceExistingFile,
+            alsoUpload: alsoUpload,
           ),
       ]);
     }
@@ -450,7 +459,10 @@ class FileManager {
     if (!file.existsSync()) return;
     await file.delete();
 
-    if (alsoUpload) syncer.uploader.enqueueRel(filePath);
+    if (alsoUpload) {
+      syncer.uploader.enqueueRel(filePath);
+      WorkersSyncService.instance.onLocalDelete(filePath);
+    }
 
     _removeReferences(filePath);
     broadcastFileWrite(FileOperationType.delete, filePath);
