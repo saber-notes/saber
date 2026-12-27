@@ -9,6 +9,8 @@ import {
 } from './routes/notes';
 import type { Env } from './types';
 
+export { SyncHub } from './sync_hub';
+
 const NOTE_ROUTE_RE = /^\/notes\/([^/]+)$/;
 const ASSET_ROUTE_RE = /^\/notes\/([^/]+)\/assets\/([^/]+)$/;
 
@@ -46,6 +48,23 @@ export default {
         deviceId: auth.device.deviceId,
         name: auth.device.name,
       });
+    }
+
+    if (method === 'GET' && pathname === '/ws') {
+      if (!env.SYNC_HUB) {
+        return Response.json(
+          { error: 'Durable Object binding (SYNC_HUB) is not configured' },
+          { status: 503 },
+        );
+      }
+      if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
+        return Response.json({ error: 'Expected WebSocket upgrade' }, { status: 426 });
+      }
+      const id = env.SYNC_HUB.idFromName('primary');
+      const stub = env.SYNC_HUB.get(id);
+      const headers = new Headers(request.headers);
+      headers.set('X-Device-Id', auth.device.deviceId);
+      return stub.fetch(new Request(request.url, { headers }));
     }
 
     if (method === 'GET' && pathname === '/changes') {
