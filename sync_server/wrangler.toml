@@ -1,0 +1,33 @@
+name = "saber-sync-server"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# D1 database (create with: npx wrangler d1 create saber-sync)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "saber-sync"
+# database_id = "<REPLACE_WITH_D1_DATABASE_ID>"
+
+# R2 bucket (create with: npx wrangler r2 bucket create saber-sync-temp)
+# [[r2_buckets]]
+# binding = "NOTES_BUCKET"
+# bucket_name = "saber-sync-temp"
+
+# Durable Objects (Phase 2: WebSocket Hibernation)
+# [[durable_objects.bindings]]
+# name = "SYNC_HUB"
+# class_name = "SyncHub"
+#
+# [[migrations]]
+# tag = "v1"
+# new_sqlite_classes = ["SyncHub"]
+
+# Cron Triggers (Phase 3: nightly Drive archive)
+# [triggers]
+# crons = ["0 18 * * *"] # 03:00 JST
+
+# Secrets (set with `npx wrangler secret put <KEY>` — never commit values):
+# - GOOGLE_CLIENT_ID
+# - GOOGLE_CLIENT_SECRET
+# - GOOGLE_REFRESH_TOKEN
+# - ALERT_WEBHOOK_URL (optional)
