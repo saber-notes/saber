@@ -28,6 +28,35 @@ npx wrangler r2 bucket create saber-sync-temp
 
 作成後に `wrangler.toml` の該当コメントを外し、`database_id` を設定する。
 
+## D1 マイグレーションとデバイス登録
+
+```bash
+# ローカル / リモートにスキーマ適用
+npm run db:migrate:local
+npm run db:migrate:remote
+```
+
+デバイストークンは平文ではなく SHA-256 ハッシュを `devices.token_hash` に保存する。
+
+```bash
+# トークン生成例（平文は端末側のみに保存し、ハッシュだけD1へ登録）
+TOKEN=$(openssl rand -hex 32)
+HASH=$(printf '%s' "$TOKEN" | shasum -a 256 | awk '{print $1}')
+echo "TOKEN=$TOKEN"
+echo "HASH=$HASH"
+```
+
+```sql
+INSERT INTO devices (device_id, name, token_hash, created_at)
+VALUES ('ipad-01', 'iPad', '<HASH>', unixepoch() * 1000);
+```
+
+失効させる場合：
+
+```sql
+UPDATE devices SET revoked_at = unixepoch() * 1000 WHERE device_id = 'ipad-01';
+```
+
 ## シークレット管理
 
 OAuthシークレット・リフレッシュトークン・通知Webhookは絶対にGitにコミットしない。
