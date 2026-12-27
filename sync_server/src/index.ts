@@ -1,16 +1,37 @@
 import { authenticateDevice } from './auth';
+import { handleGetAsset, handlePutAsset } from './routes/assets';
+import {
+  handleDeleteNote,
+  handleGetChanges,
+  handleGetNote,
+  handleListNotes,
+  handlePutNote,
+} from './routes/notes';
 import type { Env } from './types';
+
+const NOTE_ROUTE_RE = /^\/notes\/([^/]+)$/;
+const ASSET_ROUTE_RE = /^\/notes\/([^/]+)\/assets\/([^/]+)$/;
+
+function safeDecodeURIComponent(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const { pathname } = url;
+    const method = request.method;
 
     // Public health check
-    if (request.method === 'GET' && url.pathname === '/health') {
+    if (method === 'GET' && pathname === '/health') {
       return Response.json({
         ok: true,
         service: 'saber-sync-server',
-        phase: 'phase1-auth',
+        phase: 'phase1-mvp-api',
       });
     }
 
@@ -20,11 +41,53 @@ export default {
       return auth.response;
     }
 
-    if (request.method === 'GET' && url.pathname === '/me') {
+    if (method === 'GET' && pathname === '/me') {
       return Response.json({
         deviceId: auth.device.deviceId,
         name: auth.device.name,
       });
+    }
+
+    if (method === 'GET' && pathname === '/changes') {
+      return handleGetChanges(url, env);
+    }
+
+    if (method === 'GET' && pathname === '/notes') {
+      return handleListNotes(url, env);
+    }
+
+    const assetMatch = pathname.match(ASSET_ROUTE_RE);
+    if (assetMatch) {
+      const noteId = safeDecodeURIComponent(assetMatch[1]);
+      const assetKey = safeDecodeURIComponent(assetMatch[2]);
+      if (noteId === null || assetKey === null) {
+        return Response.json({ error: 'Invalid URL encoding' }, { status: 400 });
+      }
+      if (method === 'PUT') {
+        return handlePutAsset(noteId, assetKey, request, env, auth.device);
+      }
+      if (method === 'GET') {
+        return handleGetAsset(noteId, assetKey, env);
+      }
+      return Response.json({ error: 'Method Not Allowed' }, { status: 405 });
+    }
+
+    const noteMatch = pathname.match(NOTE_ROUTE_RE);
+    if (noteMatch) {
+      const noteId = safeDecodeURIComponent(noteMatch[1]);
+      if (noteId === null) {
+        return Response.json({ error: 'Invalid URL encoding' }, { status: 400 });
+      }
+      if (method === 'GET') {
+        return handleGetNote(noteId, env);
+      }
+      if (method === 'PUT') {
+        return handlePutNote(noteId, request, env, auth.device);
+      }
+      if (method === 'DELETE') {
+        return handleDeleteNote(noteId, env, auth.device);
+      }
+      return Response.json({ error: 'Method Not Allowed' }, { status: 405 });
     }
 
     return Response.json({ error: 'Not Found' }, { status: 404 });
