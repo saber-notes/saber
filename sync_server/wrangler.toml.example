@@ -30,4 +30,5 @@ compatibility_date = "2026-12-01"
 # - GOOGLE_CLIENT_ID
 # - GOOGLE_CLIENT_SECRET
 # - GOOGLE_REFRESH_TOKEN
+# - GOOGLE_DRIVE_FOLDER_ID (optional)
 # - ALERT_WEBHOOK_URL (optional)
